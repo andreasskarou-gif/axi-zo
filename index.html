@@ -165,6 +165,31 @@
         <span id="goalAff" class="text-slate-400">○ 1 Δήλωση</span>
       </div>
     </div>
+
+    <!-- ΕΞΥΠΝΗ ΜΠΑΡΑ ΕΓΚΑΤΑΣΤΑΣΗΣ APP (Εμφανίζεται μόνο όταν ανοίγει ως ιστοσελίδα, εξαφανίζεται όταν είναι App) -->
+    <div id="installAppBanner" class="hidden card-surface rounded-2xl p-3.5 mb-4 border border-[#0284c7]/40 bg-gradient-to-r from-sky-50 to-amber-50/50 dark:from-[#122940] dark:to-[#162033]">
+      <div class="flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#0284c7] text-white flex items-center justify-center text-base shrink-0 shadow-sm">
+            📲
+          </div>
+          <div>
+            <p class="text-xs font-extrabold">Βάλε το αξί-ζω στο κινητό σου</p>
+            <p id="installBannerSub" class="text-[11px] text-slate-500 dark:text-slate-300">Ανοίγει αμέσως σαν κανονική εφαρμογή.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="triggerSmartInstall()" id="installBannerBtn" class="px-3 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-sm transition">
+            Εγκατάσταση
+          </button>
+          <button type="button" onclick="dismissInstallBanner()" title="Κλείσιμο" class="text-xs text-slate-400 hover:text-slate-600 px-1.5 py-1">✕</button>
+        </div>
+      </div>
+
+      <!-- Αναλυτική οπτική οδηγία για iPhone (Safari) ή ενσωματωμένο browser (Viber/WhatsApp) -->
+      <div id="installGuideBox" class="hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 text-xs leading-relaxed"></div>
+    </div>
+
     <!-- ΜΗΝΥΜΑ ΑΠΟ ΤΟ ΑΞΙ-ΖΩ (Γραπτό / Ηχητικό / Βίντεο) -->
     <div id="liveBroadcastCard" class="hidden card-surface rounded-2xl p-4 mb-4 border-l-4 border-l-[#d4af37] bg-gradient-to-r from-amber-50/60 to-sky-50/60 dark:from-[#1b263b] dark:to-[#162033]">
       <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -584,7 +609,7 @@
           </button>
         </div>
 
-        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">2.2</span></p>
+        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">2.5</span></p>
       </div>
     </section>
   </div>
@@ -617,7 +642,7 @@
   </nav>
 
   <script>
-    const APP_VERSION = '2.2';
+    const APP_VERSION = '2.5';
     // Κωδικός εφαρμογής αξί-ζω στο OneSignal
     const ONESIGNAL_APP_ID = '78bbeda6-5102-4b56-8359-084e1eae1450';
 
@@ -1735,6 +1760,130 @@
       }
     }
 
+    // --- ΕΞΥΠΝΗ ΕΓΚΑΤΑΣΤΑΣΗ ΩΣ APP (PWA) ΣΕ ΚΑΘΕ ΚΙΝΗΤΟ ---
+    let deferredInstallPrompt = null;
+
+    function isRunningAsInstalledApp() {
+      try {
+        return (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function detectMobileEnv() {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isAndroid = /Android/i.test(ua);
+      const isInAppBrowser = /(FBAN|FBAV|Instagram|Viber|WhatsApp|Line|Messenger)/i.test(ua);
+      return { isIOS, isAndroid, isInAppBrowser };
+    }
+
+    function initSmartInstallBanner() {
+      const banner = document.getElementById('installAppBanner');
+      if (!banner) return;
+
+      // Αν ανοίγει ήδη ως εγκατεστημένη εφαρμογή από την αρχική οθόνη, δεν εμφανίζουμε τίποτα
+      if (isRunningAsInstalledApp()) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      try {
+        if (localStorage.getItem('axizo_install_dismissed') === '1') return;
+      } catch (e) {}
+
+      const { isIOS, isAndroid, isInAppBrowser } = detectMobileEnv();
+      const subEl = document.getElementById('installBannerSub');
+      const btnEl = document.getElementById('installBannerBtn');
+
+      if (isInAppBrowser) {
+        subEl.innerText = 'Άνοιξέ το σε Safari / Chrome για εγκατάσταση.';
+        btnEl.innerText = 'Πώς;';
+        banner.classList.remove('hidden');
+      } else if (isIOS) {
+        subEl.innerText = 'Πρόσθεσέ το στην Οθόνη Αφετηρίας του iPhone.';
+        btnEl.innerText = 'Πώς;';
+        banner.classList.remove('hidden');
+      } else if (isAndroid) {
+        subEl.innerText = 'Εγκατάσταση στην αρχική οθόνη με 1 πάτημα.';
+        btnEl.innerText = 'Εγκατάσταση';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isRunningAsInstalledApp()) {
+        const banner = document.getElementById('installAppBanner');
+        const btnEl = document.getElementById('installBannerBtn');
+        if (banner) banner.classList.remove('hidden');
+        if (btnEl) btnEl.innerText = 'Εγκατάσταση';
+      }
+    });
+
+    window.addEventListener('appinstalled', function() {
+      deferredInstallPrompt = null;
+      const banner = document.getElementById('installAppBanner');
+      if (banner) banner.classList.add('hidden');
+      showToast('Το αξί-ζω εγκαταστάθηκε στην αρχική σου οθόνη!');
+    });
+
+    async function triggerSmartInstall() {
+      playChime(528);
+      const guideBox = document.getElementById('installGuideBox');
+
+      // 1. Αν ο browser (Android Chrome/Edge) υποστηρίζει άμεση εγκατάσταση με 1 κλικ:
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === 'accepted') {
+            document.getElementById('installAppBanner').classList.add('hidden');
+          }
+          return;
+        } catch (err) {}
+      }
+
+      // 2. Αλλιώς δείχνουμε καθαρή οπτική οδηγία ανάλογα με τη συσκευή:
+      const { isIOS, isInAppBrowser } = detectMobileEnv();
+      guideBox.classList.remove('hidden');
+
+      if (isInAppBrowser) {
+        guideBox.innerHTML = `
+          <p class="font-bold text-[#0284c7] dark:text-[#38bdf8] mb-1">Άνοιγμα στον κανονικό browser:</p>
+          <p>Επειδή το άνοιξες μέσα από εφαρμογή μηνυμάτων, πάτησε τις <strong>3 τελείες (⋮)</strong> ή το εικονίδιο <strong>Safari / Chrome</strong> στη γωνία της οθόνης και διάλεξε <strong>«Άνοιγμα σε πρόγραμμα περιήγησης»</strong>.</p>
+        `;
+      } else if (isIOS) {
+        guideBox.innerHTML = `
+          <p class="font-bold text-[#0284c7] dark:text-[#38bdf8] mb-1.5">Εγκατάσταση σε iPhone (2 κινήσεις):</p>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Πάτησε κάτω το κουμπί <strong>Κοινή χρήση</strong> (τετράγωνο με βέλος ↑).</li>
+            <li>Κύλησε κάτω και πάτησε <strong>«Προσθήκη στην Οθόνη Αφετηρίας»</strong>.</li>
+          </ol>
+        `;
+      } else {
+        guideBox.innerHTML = `
+          <p class="font-bold text-[#0284c7] dark:text-[#38bdf8] mb-1.5">Εγκατάσταση σε Android (2 κινήσεις):</p>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Πάτησε τις <strong>3 τελείες (⋮)</strong> πάνω δεξιά στον browser.</li>
+            <li>Πάτησε <strong>«Εγκατάσταση εφαρμογής»</strong> ή <strong>«Προσθήκη στην αρχική οθόνη»</strong>.</li>
+          </ol>
+        `;
+      }
+    }
+
+    function dismissInstallBanner() {
+      const banner = document.getElementById('installAppBanner');
+      if (banner) banner.classList.add('hidden');
+      try { localStorage.setItem('axizo_install_dismissed', '1'); } catch (e) {}
+    }
+
     // Αρχικοποίηση
     renderKeys();
     loadSavedContacts();
@@ -1742,14 +1891,4 @@
     initUpdateBadge();
     loadLiveBroadcast();
     initPushNotifications();
-
-    // Επαναφόρτωση μηνύματος όταν ο χρήστης επιστρέφει στην καρτέλα/εφαρμογή
-    document.addEventListener('visibilitychange', function() {
-      if (document.visibilityState === 'visible') {
-        loadLiveBroadcast();
-        syncPushButtonsUI(oneSignalInstance);
-      }
-    });
-  </script>
-</body>
-</html>
+    initSmartInstallBanner();
