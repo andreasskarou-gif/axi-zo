@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>αξί-ζω app</title>
   <!-- Εικονίδια Εφαρμογής για Κινητό (iOS & Android Home Screen) -->
+  <link rel="manifest" href="manifest.json">
   <link id="faviconLink" rel="icon" type="image/png" href="logo.png">
   <link id="appleIconLink" rel="apple-touch-icon" href="logo.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -164,7 +165,6 @@
         <span id="goalAff" class="text-slate-400">○ 1 Δήλωση</span>
       </div>
     </div>
-
     <!-- ΜΗΝΥΜΑ ΑΠΟ ΤΟ ΑΞΙ-ΖΩ (Γραπτό / Ηχητικό / Βίντεο) -->
     <div id="liveBroadcastCard" class="hidden card-surface rounded-2xl p-4 mb-4 border-l-4 border-l-[#d4af37] bg-gradient-to-r from-amber-50/60 to-sky-50/60 dark:from-[#1b263b] dark:to-[#162033]">
       <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -584,7 +584,7 @@
           </button>
         </div>
 
-        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">2.1</span></p>
+        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">2.2</span></p>
       </div>
     </section>
   </div>
@@ -617,7 +617,7 @@
   </nav>
 
   <script>
-    const APP_VERSION = '2.1';
+    const APP_VERSION = '2.2';
     // Κωδικός εφαρμογής αξί-ζω στο OneSignal
     const ONESIGNAL_APP_ID = '78bbeda6-5102-4b56-8359-084e1eae1450';
 
@@ -632,11 +632,9 @@
           canvas.height = size;
           const ctx = canvas.getContext('2d');
 
-          // Βαθύ μαύρο φόντο για να δένει απόλυτα με το λογότυπο
           ctx.fillStyle = '#0b1221';
           ctx.fillRect(0, 0, size, size);
 
-          // Διατήρηση 100% των πραγματικών αναλογιών του λογότυπου στο κέντρο
           const padding = 36;
           const maxDim = size - padding * 2;
           const scale = Math.min(maxDim / img.naturalWidth, maxDim / img.naturalHeight);
@@ -670,7 +668,7 @@
 
     let currentAudio = null;
     let isAudioPlaying = false;
-    let activePlayType = null; // 'aff' ή 'anchor'
+    let activePlayType = null;
     let activeAnchorBtn = null;
 
     let audioCtx = null;
@@ -750,39 +748,38 @@
       ambientNodes = [];
     }
 
-    // Φυσικό, μελωδικό κελάηδισμα πουλιών (Web Audio)
     function startBirdsSound(ctx) {
       function chirp() {
         if (!soundEnabled || !birdTimer) return;
         const now = ctx.currentTime;
-        const notes = 2 + Math.floor(Math.random() * 3);
+        const notes = 2 + Math.floor(Math.random() * 2);
         let offset = 0;
 
         for (let i = 0; i < notes; i++) {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
-          const base = 1800 + Math.random() * 900;
-          const dur = 0.09 + Math.random() * 0.08;
+          const base = 1550 + Math.random() * 520;
+          const dur = 0.12 + Math.random() * 0.08;
 
           osc.frequency.setValueAtTime(base, now + offset);
-          osc.frequency.exponentialRampToValueAtTime(base * (1.22 + Math.random() * 0.15), now + offset + dur * 0.6);
-          osc.frequency.exponentialRampToValueAtTime(base * 0.95, now + offset + dur);
+          osc.frequency.exponentialRampToValueAtTime(base * (1.14 + Math.random() * 0.08), now + offset + dur * 0.55);
+          osc.frequency.exponentialRampToValueAtTime(base * 0.92, now + offset + dur);
 
           gain.gain.setValueAtTime(0.0001, now + offset);
-          gain.gain.exponentialRampToValueAtTime(0.025, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.014, now + offset + 0.035);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
 
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(now + offset);
-          osc.stop(now + offset + dur + 0.02);
+          osc.stop(now + offset + dur + 0.03);
 
-          offset += dur + 0.06 + Math.random() * 0.08;
+          offset += dur + 0.09 + Math.random() * 0.1;
         }
-        birdTimer = setTimeout(chirp, 1600 + Math.random() * 2600);
+        birdTimer = setTimeout(chirp, 2400 + Math.random() * 3200);
       }
-      birdTimer = setTimeout(chirp, 200);
+      birdTimer = setTimeout(chirp, 350);
     }
 
     function selectAmbient(type, btn) {
