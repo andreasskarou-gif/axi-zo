@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>αξί-ζω app | Εργαλείο Άμεσης Επαναφοράς</title>
+  <title>αξί-ζω app</title>
   <!-- Εικονίδια Εφαρμογής για Κινητό (iOS & Android Home Screen) -->
-  <link rel="icon" type="image/png" href="logo.png">
-  <link rel="apple-touch-icon" href="logo.png">
+  <link id="faviconLink" rel="icon" type="image/png" href="logo.png">
+  <link id="appleIconLink" rel="apple-touch-icon" href="logo.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -126,7 +126,7 @@
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 shrink-0">
           <div class="w-11 h-11 rounded-full border-2 border-[#d4af37] bg-white flex items-center justify-center overflow-hidden shadow-sm">
-            <img src="logo.png" alt="αξί-ζω" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <img src="logo.png" alt="αξί-ζω" class="w-full h-full object-contain p-0.5" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
             <span class="hidden text-xs font-extrabold text-[#b8860b] tracking-tight">αξί-ζω</span>
           </div>
           <div class="flex items-baseline gap-1">
@@ -538,7 +538,7 @@
           </div>
         </div>
 
-        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">1.2</span></p>
+        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">1.3</span></p>
       </div>
     </section>
   </div>
@@ -571,7 +571,45 @@
   </nav>
 
   <script>
-    const APP_VERSION = '1.2';
+    const APP_VERSION = '1.3';
+
+    // Δημιουργία τέλειου τετράγωνου App Icon (512x512) χωρίς παραμόρφωση για iOS & Android
+    function generateSquareAppIcon() {
+      const img = new Image();
+      img.onload = function() {
+        try {
+          const size = 512;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          // Βαθύ μαύρο φόντο για να δένει απόλυτα με το λογότυπο
+          ctx.fillStyle = '#0b1221';
+          ctx.fillRect(0, 0, size, size);
+
+          // Διατήρηση 100% των πραγματικών αναλογιών του λογότυπου στο κέντρο
+          const padding = 36;
+          const maxDim = size - padding * 2;
+          const scale = Math.min(maxDim / img.naturalWidth, maxDim / img.naturalHeight);
+          const drawW = img.naturalWidth * scale;
+          const drawH = img.naturalHeight * scale;
+          const offsetX = (size - drawW) / 2;
+          const offsetY = (size - drawH) / 2;
+
+          ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+          const squareDataUrl = canvas.toDataURL('image/png');
+          const appleLink = document.getElementById('appleIconLink');
+          const favLink = document.getElementById('faviconLink');
+          if (appleLink) appleLink.href = squareDataUrl;
+          if (favLink) favLink.href = squareDataUrl;
+        } catch (e) {}
+      };
+      img.src = 'logo.png';
+    }
+    generateSquareAppIcon();
+
     let soundEnabled = true;
     let isBreathing = false;
     let breathMode = 'stress';
