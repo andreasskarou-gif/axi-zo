@@ -1531,7 +1531,7 @@
           await OneSignal.init({
             appId: ONESIGNAL_APP_ID,
             serviceWorkerParam: { scope: '/axi-zo/' },
-            serviceWorkerPath: 'axi-zo/OneSignalSDKWorker.js'
+            serviceWorkerPath: '/axi-zo/OneSignalSDKWorker.js'
           });
           if (OneSignal.Notifications && OneSignal.Notifications.permission) {
             const card = document.getElementById('pushInviteCard');
@@ -1577,6 +1577,13 @@
     initUpdateBadge();
     loadLiveBroadcast();
     initPushNotifications();
+
+    // Επαναφόρτωση μηνύματος όταν ο χρήστης επιστρέφει στην καρτέλα/εφαρμογή
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') {
+        loadLiveBroadcast();
+      }
+    });
   </script>
 </body>
 </html>
