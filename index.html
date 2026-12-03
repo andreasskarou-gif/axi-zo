@@ -12,6 +12,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="αξί-ζω">
   <meta name="theme-color" content="#0284c7">
+  <!-- OneSignal Web Push SDK -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -162,6 +164,17 @@
         <span id="goalAff" class="text-slate-400">○ 1 Δήλωση</span>
       </div>
     </div>
+    <!-- ΜΗΝΥΜΑ ΑΠΟ ΤΟ ΑΞΙ-ΖΩ (Γραπτό / Ηχητικό / Βίντεο) -->
+    <div id="liveBroadcastCard" class="hidden card-surface rounded-2xl p-4 mb-4 border-l-4 border-l-[#d4af37] bg-gradient-to-r from-amber-50/60 to-sky-50/60 dark:from-[#1b263b] dark:to-[#162033]">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#b8860b] dark:text-[#fbbf24] flex items-center gap-1">
+          ✨ Μήνυμα από το αξί-ζω
+        </span>
+        <button type="button" onclick="dismissBroadcast()" title="Κλείσιμο" class="text-xs text-slate-400 hover:text-slate-600 px-1.5">✕</button>
+      </div>
+      <p id="liveBroadcastText" class="hidden text-xs font-semibold leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line mb-2"></p>
+      <div id="liveBroadcastMedia" class="hidden flex flex-wrap gap-2 mt-2"></div>
+    </div>
 
     <!-- ==================== TAB 1: ΑΝΑΠΝΟΗ ==================== -->
     <section id="tab-breath" class="tab-panel active">
@@ -257,6 +270,27 @@
             <button type="button" onclick="shareVia('viber')" class="py-2.5 px-2 rounded-xl bg-[#7360F2] hover:bg-[#624ee3] text-white font-bold">Viber</button>
             <button type="button" onclick="shareVia('copy')" class="py-2.5 px-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold">Αντιγραφή</button>
           </div>
+        </div>
+      </div>
+
+      <!-- ΔΙΑΚΡΙΤΙΚΗ ΠΡΟΣΚΛΗΣΗ ΓΙΑ ΕΙΔΟΠΟΙΗΣΕΙΣ (PUSH NOTIFICATIONS) -->
+      <div id="pushInviteCard" class="card-surface rounded-3xl p-4 mt-4 border border-[#d4af37]/40">
+        <div class="flex items-start justify-between gap-2 mb-1.5">
+          <p class="text-xs font-extrabold flex items-center gap-1.5">
+            <span>🔔</span> Θέλεις μια μικρή δόση ηρεμίας;
+          </p>
+          <button type="button" onclick="dismissPushInvite()" title="Όχι τώρα" class="text-xs text-slate-400 hover:text-slate-600 px-1">✕</button>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
+          Λάβε 1–2 φορές την εβδομάδα ένα σύντομο ηχητικό, βίντεο ή σκέψη από το <strong>αξί-ζω</strong> για να σε επαναφέρει στο Τώρα. <em>(Χωρίς spam, απενεργοποιείται όποτε θέλεις).</em>
+        </p>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="requestPushSubscription()" class="flex-1 py-2.5 px-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-sm transition">
+            ✓ Ενεργοποίηση Ειδοποιήσεων
+          </button>
+          <button type="button" onclick="dismissPushInvite()" class="py-2.5 px-3 rounded-2xl soft-pill text-xs font-semibold">
+            Όχι τώρα
+          </button>
         </div>
       </div>
     </section>
@@ -538,7 +572,18 @@
           </div>
         </div>
 
-        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">1.4</span></p>
+        <!-- Κουμπί Ειδοποιήσεων στην καρτέλα Επικοινωνία -->
+        <div class="mt-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold">🔔 Μηνύματα &amp; Ηχητικά αξί-ζω</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Λάβε ειδοποίηση όταν ανεβαίνει νέο μήνυμα ή βίντεο.</p>
+          </div>
+          <button type="button" onclick="requestPushSubscription()" class="px-3.5 py-2.5 rounded-2xl soft-pill font-bold text-xs shrink-0">
+            Ενεργοποίηση
+          </button>
+        </div>
+
+        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">1.8</span></p>
       </div>
     </section>
   </div>
@@ -571,7 +616,9 @@
   </nav>
 
   <script>
-    const APP_VERSION = '1.4';
+    const APP_VERSION = '1.8';
+    // Κωδικός εφαρμογής αξί-ζω στο OneSignal
+    const ONESIGNAL_APP_ID = '78bbeda6-5102-4b56-8359-084e1eae1450';
 
     // Δημιουργία τέλειου τετράγωνου App Icon (512x512) χωρίς παραμόρφωση για iOS & Android
     function generateSquareAppIcon() {
@@ -1032,9 +1079,9 @@
       'Είμαι ασφαλής και έχω τον πλήρη έλεγχο των επιλογών μου.',
       'Αφήνω το παρελθόν εκεί που ανήκει και ζω με καθαρό μυαλό στο Τώρα.',
       'Αξίζω ηρεμία, χαρά και υγιείς σχέσεις στη ζωή μου.',
-      'Εμπιστεύομαι τη δύναμή μου να ξεπερνώ κάθε πρόκληση.',
+      'Εμπιστεύομαι τη δύναμή μου και ξεπερνώ κάθε πρόκληση.',
       'Με κάθε εισπνοή γεμίζει το σώμα μου με γαλήνη και φως και με κάθε εκπνοή αφήνω πίσω μου ότι με δυσκολεύει.',
-      'Δεν χρειάζεται να αποδείξω την αξία μου σε κανέναν. Αξίζω ήδη.',
+      'Δεν χρειάζεται να αποδείξω την αξία μου σε κανέναν. Αξίζω ήδη όπως είμαι.',
       'Επιλέγω τη γαλήνη και την ηρεμία.',
       'Το μυαλό μου είναι ήρεμο και κοιτάζω με καθαρότητα το επόμενο μου βήμα.',
       'Είμαι ευγνώμων για όσα έχω και ανοιχτός σε όσα καλά έρχονται.',
@@ -1314,83 +1361,212 @@
       document.getElementById('updateRedDot').classList.add('hidden');
       document.getElementById('navUpdateDot').classList.add('hidden');
       showToast('Η εφαρμογή ανανεώθηκε στην τελευταία έκδοση (' + APP_VERSION + ')!');
-
-      if (window.location.href.startsWith('http')) {
-        setTimeout(() => {
-          const cleanUrl = window.location.href.split('?')[0];
-          window.location.href = cleanUrl + '?v=' + Date.now();
-        }, 900);
-      }
     }
 
-    // --- SHARE / ΔΙΑΜΟΙΡΑΣΜΟΣ ---
-    const SHARE_GIFT_MSG = 'Σε σκέφτηκα και ήθελα να σου κάνω δώρο το app του αξί-ζω! Όποτε νιώθεις πίεση, άγχος ή χρειάζεσαι μια βαθιά ανάσα μέσα στη μέρα, μπες για 1 λεπτό. Είναι ένα μικρό καταφύγιο ηρεμίας στο κινητό σου. Είναι δωρεάν, χωρίς εγγραφές, που σε επαναφέρει αμέσως!';
+    // --- ΚΟΙΝΟΠΟΙΗΣΗ ΕΦΑΡΜΟΓΗΣ ---
+    const shareMessageText = 'Σε σκέφτηκα και ήθελα να σου κάνω δώρο το app του αξί-ζω! Όποτε νιώθεις πίεση, άγχος ή χρειάζεσαι μια βαθιά ανάσα μέσα στη μέρα, μπες για 1 λεπτό. Είναι ένα μικρό καταφύγιο ηρεμίας στο κινητό σου. Είναι δωρεάν, χωρίς εγγραφές, που σε επαναφέρει αμέσως! 👉 https://andreasskarou-gif.github.io/axi-zo/';
 
     function handleShareClick(source) {
       const boxId = source === 'home' ? 'shareOptionsBoxHome' : 'shareOptionsBoxContact';
       const box = document.getElementById(boxId);
-      if (box) box.classList.toggle('hidden');
-
-      const hasHttpUrl = window.location.href.startsWith('http');
-      if (navigator.share && hasHttpUrl) {
+      if (navigator.share) {
         navigator.share({
           title: 'αξί-ζω app',
-          text: SHARE_GIFT_MSG,
-          url: window.location.href.split('?')[0]
-        }).catch(() => {});
-      }
-    }
-
-    function copyTextSafely(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast('Το μήνυμα-δώρο αντιγράφηκε!');
+          text: shareMessageText
         }).catch(() => {
-          fallbackExecCopy(text);
+          if (box) box.classList.toggle('hidden');
         });
       } else {
-        fallbackExecCopy(text);
+        if (box) box.classList.toggle('hidden');
       }
     }
 
-    function fallbackExecCopy(text) {
-      const temp = document.createElement('textarea');
-      temp.value = text;
-      temp.style.position = 'fixed';
-      temp.style.opacity = '0';
-      document.body.appendChild(temp);
-      temp.focus();
-      temp.select();
-      try {
-        document.execCommand('copy');
-        showToast('Το μήνυμα-δώρο αντιγράφηκε!');
-      } catch (e) {
-        showToast('Έτοιμο για επικόλληση!');
-      }
-      document.body.removeChild(temp);
-    }
-
-    function shareVia(method) {
-      const url = window.location.href.startsWith('http') ? window.location.href.split('?')[0] : '';
-      const msg = url ? `${SHARE_GIFT_MSG}\n${url}` : SHARE_GIFT_MSG;
-
-      if (method === 'wa') {
-        const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
-        const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
-        if (!win) window.location.href = waUrl;
-      } else if (method === 'viber') {
-        copyTextSafely(msg);
-        const viberUrl = 'viber://forward?text=' + encodeURIComponent(msg);
-        const a = document.createElement('a');
-        a.href = viberUrl;
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => {
-          document.body.removeChild(a);
-        }, 500);
+    function shareVia(platform) {
+      if (platform === 'wa') {
+        window.open('https://wa.me/?text=' + encodeURIComponent(shareMessageText), '_blank', 'noopener');
+      } else if (platform === 'viber') {
+        window.location.href = 'viber://forward?text=' + encodeURIComponent(shareMessageText);
       } else {
-        copyTextSafely(msg);
+        const temp = document.createElement('textarea');
+        temp.value = shareMessageText;
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(temp);
+        showToast('Το μήνυμα αντιγράφηκε! Επικόλλησέ το όπου θέλεις.');
+      }
+    }
+
+    // --- ΠΙΝΑΚΑΣ ΜΗΝΥΜΑΤΩΝ / ΑΝΑΚΟΙΝΩΣΕΩΝ (Γραπτό + Ηχητικό + Βίντεο μέσω message.txt) ---
+    let currentBroadcastMsg = '';
+    let broadcastAudio = null;
+    let isBroadcastPlaying = false;
+
+    function toggleBroadcastAudio(btn, audioUrl) {
+      if (isBroadcastPlaying && broadcastAudio) {
+        broadcastAudio.pause();
+        broadcastAudio = null;
+        isBroadcastPlaying = false;
+        btn.innerText = '▶ Άκουσε το ηχητικό';
+        return;
+      }
+      stopAllVoicePlayback();
+      broadcastAudio = new Audio(audioUrl);
+      isBroadcastPlaying = true;
+      btn.innerText = '⏸ Παύση ηχητικού';
+      broadcastAudio.onended = () => {
+        isBroadcastPlaying = false;
+        broadcastAudio = null;
+        btn.innerText = '▶ Άκουσε το ηχητικό';
+      };
+      broadcastAudio.onerror = () => {
+        isBroadcastPlaying = false;
+        btn.innerText = '▶ Άκουσε το ηχητικό';
+        showToast('Δεν βρέθηκε το αρχείο ήχου.');
+      };
+      broadcastAudio.play().catch(() => {
+        isBroadcastPlaying = false;
+        btn.innerText = '▶ Άκουσε το ηχητικό';
+      });
+    }
+
+    function loadLiveBroadcast() {
+      fetch('message.txt?t=' + Date.now(), { cache: 'no-store' })
+        .then(res => res.ok ? res.text() : '')
+        .then(txt => {
+          const clean = (txt || '').trim();
+          if (!clean) return;
+          currentBroadcastMsg = clean;
+          try {
+            if (localStorage.getItem('axizo_dismissed_msg') === clean) return;
+          } catch (e) {}
+
+          const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+          const textLines = [];
+          let audioFile = '';
+          let videoUrl = '';
+
+          lines.forEach(line => {
+            if (line.toUpperCase().startsWith('AUDIO:')) {
+              audioFile = line.substring(6).trim();
+            } else if (line.toUpperCase().startsWith('VIDEO:')) {
+              videoUrl = line.substring(6).trim();
+            } else {
+              textLines.push(line);
+            }
+          });
+
+          const textEl = document.getElementById('liveBroadcastText');
+          const mediaEl = document.getElementById('liveBroadcastMedia');
+          mediaEl.innerHTML = '';
+
+          if (textLines.length > 0) {
+            textEl.innerText = textLines.join('\n');
+            textEl.classList.remove('hidden');
+          }
+
+          if (audioFile) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-3.5 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-sm transition';
+            btn.innerText = '▶ Άκουσε το ηχητικό';
+            btn.onclick = () => toggleBroadcastAudio(btn, audioFile);
+            mediaEl.appendChild(btn);
+          }
+
+          if (videoUrl) {
+            const a = document.createElement('a');
+            a.href = videoUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'px-3.5 py-2 rounded-xl bg-[#d4af37] hover:opacity-90 text-slate-900 font-extrabold text-xs shadow-sm transition inline-flex items-center gap-1';
+            a.innerText = '🎬 Δες το βίντεο';
+            mediaEl.appendChild(a);
+          }
+
+          if (textLines.length > 0 || audioFile || videoUrl) {
+            document.getElementById('liveBroadcastCard').classList.remove('hidden');
+          }
+        })
+        .catch(() => {});
+    }
+
+    function dismissBroadcast() {
+      if (broadcastAudio) {
+        broadcastAudio.pause();
+        broadcastAudio = null;
+        isBroadcastPlaying = false;
+      }
+      document.getElementById('liveBroadcastCard').classList.add('hidden');
+      try {
+        if (currentBroadcastMsg) {
+          localStorage.setItem('axizo_dismissed_msg', currentBroadcastMsg);
+        }
+      } catch (e) {}
+    }
+
+    // --- PUSH NOTIFICATIONS (ONESIGNAL) ---
+    function isPushSupportedOrigin() {
+      try {
+        const host = window.location.hostname || '';
+        return host === 'andreasskarou-gif.github.io' || host === 'localhost' || host === '127.0.0.1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function initPushNotifications() {
+      try {
+        if (localStorage.getItem('axizo_push_dismissed') === '1') {
+          const card = document.getElementById('pushInviteCard');
+          if (card) card.classList.add('hidden');
+        }
+      } catch (e) {}
+
+      if (!ONESIGNAL_APP_ID || !isPushSupportedOrigin()) return;
+
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          await OneSignal.init({
+            appId: ONESIGNAL_APP_ID,
+            serviceWorkerParam: { scope: '/axi-zo/' },
+            serviceWorkerPath: 'axi-zo/OneSignalSDKWorker.js'
+          });
+          if (OneSignal.Notifications && OneSignal.Notifications.permission) {
+            const card = document.getElementById('pushInviteCard');
+            if (card) card.classList.add('hidden');
+          }
+        } catch (e) {}
+      });
+    }
+
+    function dismissPushInvite() {
+      const card = document.getElementById('pushInviteCard');
+      if (card) card.classList.add('hidden');
+      try { localStorage.setItem('axizo_push_dismissed', '1'); } catch (e) {}
+    }
+
+    async function requestPushSubscription() {
+      playChime(528);
+      if (!ONESIGNAL_APP_ID) {
+        showToast('Οι ειδοποιήσεις ρυθμίζονται από τον διαχειριστή.');
+        return;
+      }
+      if (!isPushSupportedOrigin()) {
+        showToast('Οι Push ειδοποιήσεις ενεργοποιούνται στο επίσημο link της εφαρμογής.');
+        return;
+      }
+      if (window.OneSignalDeferred) {
+        window.OneSignalDeferred.push(async function(OneSignal) {
+          try {
+            await OneSignal.Notifications.requestPermission();
+            dismissPushInvite();
+            showToast('Ευχαριστούμε! Θα λαμβάνεις τα μηνύματα του αξί-ζω.');
+          } catch (e) {
+            showToast('Δεν ήταν δυνατή η ενεργοποίηση των ειδοποιήσεων.');
+          }
+        });
       }
     }
 
@@ -1399,6 +1575,8 @@
     loadSavedContacts();
     initAdminVisibility();
     initUpdateBadge();
+    loadLiveBroadcast();
+    initPushNotifications();
   </script>
 </body>
 </html>
