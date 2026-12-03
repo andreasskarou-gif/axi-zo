@@ -15,6 +15,12 @@
   <meta name="theme-color" content="#0284c7">
   <!-- OneSignal Web Push SDK -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      darkMode: ['class', '.dark-mode']
+    };
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -70,6 +76,16 @@
       background-color: #0f172a;
       color: #cbd5e1;
     }
+    .subtab-active {
+      background-color: #ffffff;
+      color: #0284c7;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    body.dark-mode .subtab-active {
+      background-color: #1e293b;
+      color: #38bdf8;
+      box-shadow: none;
+    }
     .info-box {
       background-color: #dff0fc;
       border: 1px solid #bae0fa;
@@ -100,6 +116,12 @@
       border-color: #1c5746;
       color: #d1fae5;
     }
+    .install-title { color: #0f172a; }
+    .install-sub { color: #475569; }
+    .install-body { color: #1e293b; }
+    body.dark-mode .install-title { color: #f8fafc; }
+    body.dark-mode .install-sub { color: #cbd5e1; }
+    body.dark-mode .install-body { color: #e2e8f0; }
     .breath-orb {
       transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -167,15 +189,15 @@
     </div>
 
     <!-- ΕΞΥΠΝΗ ΜΠΑΡΑ ΕΓΚΑΤΑΣΤΑΣΗΣ APP (Εμφανίζεται μόνο όταν ανοίγει ως ιστοσελίδα, εξαφανίζεται όταν είναι App) -->
-    <div id="installAppBanner" class="hidden card-surface rounded-2xl p-3.5 mb-4 border border-[#0284c7]/40 bg-gradient-to-r from-sky-50 to-amber-50/50 dark:from-[#122940] dark:to-[#162033]">
+    <div id="installAppBanner" class="hidden card-surface rounded-2xl p-3.5 mb-4 border border-[#0284c7]/40">
       <div class="flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-[#0284c7] text-white flex items-center justify-center text-base shrink-0 shadow-sm">
             📲
           </div>
           <div>
-            <p class="text-xs font-extrabold">Βάλε το αξί-ζω στο κινητό σου</p>
-            <p id="installBannerSub" class="text-[11px] text-slate-500 dark:text-slate-300">Ανοίγει αμέσως σαν κανονική εφαρμογή.</p>
+            <p class="text-xs font-extrabold install-title">Βάλε το αξί-ζω στο κινητό σου</p>
+            <p id="installBannerSub" class="text-[11px] install-sub">Ανοίγει αμέσως σαν κανονική εφαρμογή.</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -186,8 +208,8 @@
         </div>
       </div>
 
-      <!-- Αναλυτική οπτική οδηγία για iPhone (Safari) ή ενσωματωμένο browser (Viber/WhatsApp) -->
-      <div id="installGuideBox" class="hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 text-xs leading-relaxed"></div>
+      <!-- Αναλυτική οπτική οδηγία για iPhone (Safari) & Android (Chrome) -->
+      <div id="installGuideBox" class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 text-xs install-body leading-relaxed space-y-2.5"></div>
     </div>
 
     <!-- ΜΗΝΥΜΑ ΑΠΟ ΤΟ ΑΞΙ-ΖΩ (Γραπτό / Ηχητικό / Βίντεο) -->
@@ -206,10 +228,10 @@
     <section id="tab-breath" class="tab-panel active">
       <div class="card-surface rounded-3xl p-5 mb-4">
         <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl soft-pill mb-4 text-xs font-semibold">
-          <button type="button" onclick="setBreathMode('stress')" id="mode-stress" class="py-2 px-2 rounded-xl bg-white text-[#0284c7] shadow-sm transition">Ένταση / Άγχος</button>
-          <button type="button" onclick="setBreathMode('sleep')" id="mode-sleep" class="py-2 px-2 rounded-xl text-slate-500 transition">Ύπνος / Ηρεμία</button>
-          <button type="button" onclick="setBreathMode('discharge')" id="mode-discharge" class="py-2 px-2 rounded-xl text-slate-500 transition">Άμεση Αποφόρτιση</button>
-          <button type="button" onclick="setBreathMode('grounding')" id="mode-grounding" class="py-2 px-2 rounded-xl text-slate-500 transition">Γείωση 5-4-3-2-1</button>
+          <button type="button" onclick="setBreathMode('stress')" id="mode-stress" class="py-2 px-2 rounded-xl subtab-active transition">Ένταση / Άγχος</button>
+          <button type="button" onclick="setBreathMode('sleep')" id="mode-sleep" class="py-2 px-2 rounded-xl text-slate-500 dark:text-slate-400 transition">Ύπνος / Ηρεμία</button>
+          <button type="button" onclick="setBreathMode('discharge')" id="mode-discharge" class="py-2 px-2 rounded-xl text-slate-500 dark:text-slate-400 transition">Άμεση Αποφόρτιση</button>
+          <button type="button" onclick="setBreathMode('grounding')" id="mode-grounding" class="py-2 px-2 rounded-xl text-slate-500 dark:text-slate-400 transition">Γείωση 5-4-3-2-1</button>
         </div>
 
         <div id="breath-exercise-view">
@@ -237,7 +259,7 @@
             <button type="button" onclick="toggleBreathing()" id="startBreathBtn" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
               ▶ Έναρξη Αναπνοής
             </button>
-            <button type="button" onclick="resetBreathing()" title="Επαναφορά" class="w-12 h-12 rounded-2xl soft-pill text-[#0284c7] flex items-center justify-center font-bold text-lg transition">
+            <button type="button" onclick="resetBreathing()" title="Επαναφορά" class="w-12 h-12 rounded-2xl soft-pill text-[#0284c7] dark:text-[#38bdf8] flex items-center justify-center font-bold text-lg transition">
               ↻
             </button>
           </div>
@@ -325,8 +347,8 @@
     <section id="tab-release" class="tab-panel">
       <div class="card-surface rounded-3xl p-5">
         <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl soft-pill mb-4 text-xs font-semibold">
-          <button type="button" onclick="setReleaseSub('vent')" id="rel-vent-btn" class="py-2 rounded-xl bg-white text-[#0284c7] shadow-sm">Ελεύθερη Εκτόνωση</button>
-          <button type="button" onclick="setReleaseSub('beliefs')" id="rel-beliefs-btn" class="py-2 rounded-xl text-slate-500">Αλλαγή Πεποιθήσεων</button>
+          <button type="button" onclick="setReleaseSub('vent')" id="rel-vent-btn" class="py-2 rounded-xl subtab-active">Ελεύθερη Εκτόνωση</button>
+          <button type="button" onclick="setReleaseSub('beliefs')" id="rel-beliefs-btn" class="py-2 rounded-xl text-slate-500 dark:text-slate-400">Αλλαγή Πεποιθήσεων</button>
         </div>
 
         <div id="release-vent-view">
@@ -416,8 +438,8 @@
     <section id="tab-focus" class="tab-panel">
       <div class="card-surface rounded-3xl p-5">
         <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl soft-pill mb-4 text-xs font-semibold">
-          <button type="button" onclick="setFocusSub('aff')" id="foc-aff-btn" class="py-2 rounded-xl bg-white text-[#0284c7] shadow-sm">Θετικές Δηλώσεις</button>
-          <button type="button" onclick="setFocusSub('questions')" id="foc-q-btn" class="py-2 rounded-xl text-slate-500">Ερωτήσεις Εστίασης</button>
+          <button type="button" onclick="setFocusSub('aff')" id="foc-aff-btn" class="py-2 rounded-xl subtab-active">Θετικές Δηλώσεις</button>
+          <button type="button" onclick="setFocusSub('questions')" id="foc-q-btn" class="py-2 rounded-xl text-slate-500 dark:text-slate-400">Ερωτήσεις Εστίασης</button>
         </div>
 
         <div id="focus-aff-view">
@@ -679,6 +701,32 @@
     }
     generateSquareAppIcon();
 
+    function updateDailyStreak() {
+      try {
+        const now = new Date();
+        const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        const yest = new Date(now);
+        yest.setDate(now.getDate() - 1);
+        const yestStr = yest.getFullYear() + '-' + String(yest.getMonth() + 1).padStart(2, '0') + '-' + String(yest.getDate()).padStart(2, '0');
+
+        const lastDate = localStorage.getItem('axizo_streak_date');
+        let count = parseInt(localStorage.getItem('axizo_streak_count') || '0', 10) || 0;
+
+        if (lastDate === todayStr) {
+          if (count < 1) count = 1;
+        } else if (lastDate === yestStr) {
+          count += 1;
+        } else {
+          count = 1;
+        }
+
+        localStorage.setItem('axizo_streak_date', todayStr);
+        localStorage.setItem('axizo_streak_count', String(count));
+        const el = document.getElementById('streakCount');
+        if (el) el.innerText = count;
+      } catch (e) {}
+    }
+
     let soundEnabled = true;
     let isBreathing = false;
     let breathMode = 'stress';
@@ -693,6 +741,10 @@
     let isAudioPlaying = false;
     let activePlayType = null;
     let activeAnchorBtn = null;
+
+    let currentBroadcastMsg = '';
+    let broadcastAudio = null;
+    let isBroadcastPlaying = false;
 
     let audioCtx = null;
     let ambientNodes = [];
@@ -717,18 +769,36 @@
       btn.classList.add('text-[#0284c7]');
     }
 
-    function toggleDarkMode() {
-      document.body.classList.toggle('dark-mode');
-      const isDark = document.body.classList.contains('dark-mode');
-      document.getElementById('themeBtn').innerText = isDark ? '☀️ Μέρα' : '🌙 Νύχτα';
+    function applyDarkModeState(isDark) {
+      document.body.classList.toggle('dark-mode', isDark);
+      const themeBtn = document.getElementById('themeBtn');
+      if (themeBtn) themeBtn.innerText = isDark ? '☀️ Μέρα' : '🌙 Νύχτα';
       const slogan = document.getElementById('headerSlogan');
-      if (isDark) {
-        slogan.classList.remove('text-slate-700');
-        slogan.classList.add('text-slate-200');
-      } else {
-        slogan.classList.remove('text-slate-200');
-        slogan.classList.add('text-slate-700');
+      if (slogan) {
+        if (isDark) {
+          slogan.classList.remove('text-slate-700');
+          slogan.classList.add('text-slate-200');
+        } else {
+          slogan.classList.remove('text-slate-200');
+          slogan.classList.add('text-slate-700');
+        }
       }
+    }
+
+    function initSavedTheme() {
+      try {
+        if (localStorage.getItem('axizo_dark_mode') === '1') {
+          applyDarkModeState(true);
+        }
+      } catch (e) {}
+    }
+
+    function toggleDarkMode() {
+      const isDark = !document.body.classList.contains('dark-mode');
+      applyDarkModeState(isDark);
+      try {
+        localStorage.setItem('axizo_dark_mode', isDark ? '1' : '0');
+      } catch (e) {}
     }
 
     function toggleSoundMaster() {
@@ -737,6 +807,11 @@
       if (!soundEnabled) {
         stopAmbient();
         stopAllVoicePlayback();
+        if (broadcastAudio) {
+          broadcastAudio.pause();
+          broadcastAudio = null;
+          isBroadcastPlaying = false;
+        }
       }
     }
 
@@ -920,12 +995,12 @@
       breathMode = mode;
       ['stress', 'sleep', 'discharge', 'grounding'].forEach(m => {
         const b = document.getElementById('mode-' + m);
-        b.classList.remove('bg-white', 'text-[#0284c7]', 'shadow-sm');
-        b.classList.add('text-slate-500');
+        b.classList.remove('subtab-active');
+        b.classList.add('text-slate-500', 'dark:text-slate-400');
       });
       const activeBtn = document.getElementById('mode-' + mode);
-      activeBtn.classList.add('bg-white', 'text-[#0284c7]', 'shadow-sm');
-      activeBtn.classList.remove('text-slate-500');
+      activeBtn.classList.add('subtab-active');
+      activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400');
 
       if (mode === 'grounding') {
         document.getElementById('breath-exercise-view').classList.add('hidden');
@@ -1026,10 +1101,12 @@
     function setReleaseSub(sub) {
       document.getElementById('release-vent-view').classList.toggle('hidden', sub !== 'vent');
       document.getElementById('release-beliefs-view').classList.toggle('hidden', sub !== 'beliefs');
-      document.getElementById('rel-vent-btn').classList.toggle('bg-white', sub === 'vent');
-      document.getElementById('rel-vent-btn').classList.toggle('text-[#0284c7]', sub === 'vent');
-      document.getElementById('rel-beliefs-btn').classList.toggle('bg-white', sub === 'beliefs');
-      document.getElementById('rel-beliefs-btn').classList.toggle('text-[#0284c7]', sub === 'beliefs');
+      document.getElementById('rel-vent-btn').classList.toggle('subtab-active', sub === 'vent');
+      document.getElementById('rel-vent-btn').classList.toggle('text-slate-500', sub !== 'vent');
+      document.getElementById('rel-vent-btn').classList.toggle('dark:text-slate-400', sub !== 'vent');
+      document.getElementById('rel-beliefs-btn').classList.toggle('subtab-active', sub === 'beliefs');
+      document.getElementById('rel-beliefs-btn').classList.toggle('text-slate-500', sub !== 'beliefs');
+      document.getElementById('rel-beliefs-btn').classList.toggle('dark:text-slate-400', sub !== 'beliefs');
     }
 
     function releaseSmoke() {
@@ -1061,7 +1138,7 @@
       { old: '«Πρέπει να είμαι τέλειος για να με αποδεχτούν.»', now: '«Είμαι άνθρωπος, όχι μηχάνημα. Η αυθεντικότητά μου είναι πολύ πιο όμορφη από την τελειότητα.»' },
       { old: '«Δεν μπορώ να εμπιστευτώ κανέναν.»', now: '«Εμπιστεύομαι τη διαίσθησή μου να ξεχωρίζει τους ανθρώπους που αξίζουν την εμπιστοσύνη μου.»' },
       { old: '«Τα χρήματα και η αφθονία έρχονται μόνο με εξάντληση.»', now: '«Αξίζω αφθονία και ευημερία με ισορροπία, δημιουργικότητα και καθαρό μυαλό.»' },
-      { old: '«Αν αποτύχω, θα εξευτελιστώ.»', now: '«Η προσπάθεια με τιμά. Ακόμα κι αν κάτι δεν πετύχει, κερδίζω εμπειρία και προχωρώ.»' },
+      { old: '«Αν αποτύχω, θα εξευτελιστώ.»', now: '«Η προσπάθεια με τιμά. Ακόμα κι αν κάτι δεν πετύχει, κερδίζω εμπιστοσύνη και προχωρώ.»' },
       { old: '«Οι ανάγκες των άλλων είναι πιο σημαντικές από τις δικές μου.»', now: '«Φροντίζω πρώτα τη δική μου ψυχική ισορροπία ώστε να μπορώ να προσφέρω ουσιαστικά.»' },
       { old: '«Πάντα εγώ φταίω όταν κάτι πάει στραβά.»', now: '«Αναλαμβάνω μόνο το δικό μου μερίδιο ευθύνης με καλοσύνη και αφήνω ό,τι δεν μου ανήκει.»' },
       { old: '«Δεν μπορώ να διαχειριστώ το άγχος μου.»', now: '«Έχω τα εργαλεία, την αναπνοή μου και τη δύναμη να επαναφέρω το σώμα μου σε ηρεμία.»' },
@@ -1131,10 +1208,12 @@
     function setFocusSub(sub) {
       document.getElementById('focus-aff-view').classList.toggle('hidden', sub !== 'aff');
       document.getElementById('focus-q-view').classList.toggle('hidden', sub !== 'questions');
-      document.getElementById('foc-aff-btn').classList.toggle('bg-white', sub === 'aff');
-      document.getElementById('foc-aff-btn').classList.toggle('text-[#0284c7]', sub === 'aff');
-      document.getElementById('foc-q-btn').classList.toggle('bg-white', sub === 'questions');
-      document.getElementById('foc-q-btn').classList.toggle('text-[#0284c7]', sub === 'questions');
+      document.getElementById('foc-aff-btn').classList.toggle('subtab-active', sub === 'aff');
+      document.getElementById('foc-aff-btn').classList.toggle('text-slate-500', sub !== 'aff');
+      document.getElementById('foc-aff-btn').classList.toggle('dark:text-slate-400', sub !== 'aff');
+      document.getElementById('foc-q-btn').classList.toggle('subtab-active', sub === 'questions');
+      document.getElementById('foc-q-btn').classList.toggle('text-slate-500', sub !== 'questions');
+      document.getElementById('foc-q-btn').classList.toggle('dark:text-slate-400', sub !== 'questions');
     }
 
     function renderAffirmation() {
@@ -1430,16 +1509,16 @@
       }
     }
 
-    let currentBroadcastMsg = '';
-    let broadcastAudio = null;
-    let isBroadcastPlaying = false;
-
     function toggleBroadcastAudio(btn, audioUrl) {
       if (isBroadcastPlaying && broadcastAudio) {
         broadcastAudio.pause();
         broadcastAudio = null;
         isBroadcastPlaying = false;
         btn.innerText = '▶ Άκουσε το ηχητικό';
+        return;
+      }
+      if (!soundEnabled) {
+        showToast('Ενεργοποίησε τον Ήχο πάνω δεξιά για ακρόαση.');
         return;
       }
       stopAllVoicePlayback();
@@ -1795,20 +1874,61 @@
       const { isIOS, isAndroid, isInAppBrowser } = detectMobileEnv();
       const subEl = document.getElementById('installBannerSub');
       const btnEl = document.getElementById('installBannerBtn');
+      const guideBox = document.getElementById('installGuideBox');
+
+      if (guideBox) {
+        guideBox.innerHTML = getInstallStepsHtml(isIOS, isAndroid, isInAppBrowser);
+      }
 
       if (isInAppBrowser) {
         subEl.innerText = 'Άνοιξέ το σε Safari / Chrome για εγκατάσταση.';
-        btnEl.innerText = 'Πώς;';
+        btnEl.innerText = 'Οδηγίες';
         banner.classList.remove('hidden');
       } else if (isIOS) {
         subEl.innerText = 'Πρόσθεσέ το στην Οθόνη Αφετηρίας του iPhone.';
-        btnEl.innerText = 'Πώς;';
+        btnEl.innerText = 'Οδηγίες';
         banner.classList.remove('hidden');
       } else if (isAndroid) {
-        subEl.innerText = 'Εγκατάσταση στην αρχική οθόνη με 1 πάτημα.';
+        subEl.innerText = 'Εγκατάσταση στην αρχική οθόνη του Android.';
         btnEl.innerText = 'Εγκατάσταση';
         banner.classList.remove('hidden');
       }
+    }
+
+    function getInstallStepsHtml(isIOS, isAndroid, isInAppBrowser) {
+      const inAppNotice = isInAppBrowser ? `
+        <div class="p-2.5 rounded-xl info-box">
+          <p class="font-bold text-[#0284c7] dark:text-[#38bdf8] mb-0.5">⚠️ Άνοιξέ το στον κανονικό browser:</p>
+          <p class="text-[11px]">Επειδή το άνοιξες μέσα από εφαρμογή μηνυμάτων (Viber/WhatsApp/Messenger), πάτησε τις <strong>3 τελείες (⋮)</strong> ή το εικονίδιο <strong>Safari / Chrome</strong> στη γωνία και διάλεξε <strong>«Άνοιγμα σε πρόγραμμα περιήγησης»</strong>.</p>
+        </div>
+      ` : '';
+
+      const iosBlock = `
+        <div>
+          <p class="font-bold text-[#0284c7] dark:text-[#38bdf8] mb-1">🍎 Σε iPhone (μέσα σε Safari):</p>
+          <ol class="list-decimal list-inside space-y-0.5 text-[11px]">
+            <li>Πάτησε κάτω το κουμπί <strong>Κοινή χρήση</strong> (τετράγωνο με βέλος ↑).</li>
+            <li>Κύλησε κάτω και πάτησε <strong>«Προσθήκη στην Οθόνη Αφετηρίας»</strong>.</li>
+            <li>Πάτησε <strong>«Προσθήκη»</strong> πάνω δεξιά.</li>
+          </ol>
+        </div>
+      `;
+
+      const androidBlock = `
+        <div>
+          <p class="font-bold text-[#0284c7] dark:text-[#38bdf8] mb-1">🤖 Σε Android (μέσα σε Chrome):</p>
+          <ol class="list-decimal list-inside space-y-0.5 text-[11px]">
+            <li>Πάτησε το κουμπί <strong>«Εγκατάσταση»</strong> ή τις <strong>3 τελείες (⋮)</strong> πάνω δεξιά.</li>
+            <li>Διάλεξε <strong>«Εγκατάσταση εφαρμογής»</strong> ή <strong>«Προσθήκη στην αρχική οθόνη»</strong>.</li>
+            <li>Πάτησε <strong>«Εγκατάσταση»</strong> για επιβεβαίωση.</li>
+          </ol>
+        </div>
+      `;
+
+      if (isIOS) {
+        return inAppNotice + iosBlock + androidBlock;
+      }
+      return inAppNotice + androidBlock + iosBlock;
     }
 
     window.addEventListener('beforeinstallprompt', function(e) {
@@ -1845,30 +1965,11 @@
         } catch (err) {}
       }
 
-      const { isIOS, isInAppBrowser } = detectMobileEnv();
-      guideBox.classList.remove('hidden');
-
-      if (isInAppBrowser) {
-        guideBox.innerHTML = `
-          <p class="font-bold text-[#0284c7] dark:text-[#38bdf8] mb-1">Άνοιγμα στον κανονικό browser:</p>
-          <p>Επειδή το άνοιξες μέσα από εφαρμογή μηνυμάτων, πάτησε τις <strong>3 τελείες (⋮)</strong> ή το εικονίδιο <strong>Safari / Chrome</strong> στη γωνία της οθόνης και διάλεξε <strong>«Άνοιγμα σε πρόγραμμα περιήγησης»</strong>.</p>
-        `;
-      } else if (isIOS) {
-        guideBox.innerHTML = `
-          <p class="font-bold text-[#0284c7] dark:text-[#38bdf8] mb-1.5">Εγκατάσταση σε iPhone (2 κινήσεις):</p>
-          <ol class="list-decimal list-inside space-y-1">
-            <li>Πάτησε κάτω το κουμπί <strong>Κοινή χρήση</strong> (τετράγωνο με βέλος ↑).</li>
-            <li>Κύλησε κάτω και πάτησε <strong>«Προσθήκη στην Οθόνη Αφετηρίας»</strong>.</li>
-          </ol>
-        `;
-      } else {
-        guideBox.innerHTML = `
-          <p class="font-bold text-[#0284c7] dark:text-[#38bdf8] mb-1.5">Εγκατάσταση σε Android (2 κινήσεις):</p>
-          <ol class="list-decimal list-inside space-y-1">
-            <li>Πάτησε τις <strong>3 τελείες (⋮)</strong> πάνω δεξιά στον browser.</li>
-            <li>Πάτησε <strong>«Εγκατάσταση εφαρμογής»</strong> ή <strong>«Προσθήκη στην αρχική οθόνη»</strong>.</li>
-          </ol>
-        `;
+      const { isIOS, isAndroid, isInAppBrowser } = detectMobileEnv();
+      if (guideBox) {
+        guideBox.innerHTML = getInstallStepsHtml(isIOS, isAndroid, isInAppBrowser);
+        guideBox.classList.remove('hidden');
+        guideBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
 
@@ -1879,6 +1980,8 @@
     }
 
     // Αρχικοποίηση
+    initSavedTheme();
+    updateDailyStreak();
     renderKeys();
     loadSavedContacts();
     initAdminVisibility();
