@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>αξί-ζω app | Εργαλείο Άμεσης Επαναφοράς</title>
+  <!-- Εικονίδια Εφαρμογής για Κινητό (iOS & Android Home Screen) -->
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="αξί-ζω">
+  <meta name="theme-color" content="#0284c7">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --gold: #d4af37;
+      --slate-neutral: #64748b;
+      --emerald-renew: #059669;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e8f1f8;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      text-rendering: optimizeLegibility;
+    }
+    body.dark-mode {
+      background-color: #0b1221;
+      color: #f8fafc;
+    }
+    .input-surface {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+    .input-surface::placeholder {
+      color: #64748b;
+    }
+    body.dark-mode .input-surface {
+      background-color: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    body.dark-mode .input-surface::placeholder {
+      color: #94a3b8;
+    }
+    .card-surface {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 8px #dbe7f2;
+    }
+    body.dark-mode .card-surface {
+      background-color: #162033;
+      border-color: #2c3b55;
+      box-shadow: none;
+    }
+    .soft-pill {
+      background-color: #e2ecf5;
+      color: #334155;
+    }
+    body.dark-mode .soft-pill {
+      background-color: #0f172a;
+      color: #cbd5e1;
+    }
+    .info-box {
+      background-color: #dff0fc;
+      border: 1px solid #bae0fa;
+      color: #1e293b;
+    }
+    body.dark-mode .info-box {
+      background-color: #122940;
+      border-color: #1e4266;
+      color: #e2e8f0;
+    }
+    .belief-old-box {
+      background-color: #e9eef4;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+    }
+    body.dark-mode .belief-old-box {
+      background-color: #1e293b;
+      border-color: #3b4a63;
+      color: #e2e8f0;
+    }
+    .belief-new-box {
+      background-color: #dcf7ec;
+      border: 1px solid #9be6c7;
+      color: #064e3b;
+    }
+    body.dark-mode .belief-new-box {
+      background-color: #103329;
+      border-color: #1c5746;
+      color: #d1fae5;
+    }
+    .breath-orb {
+      transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes fadeSmoke {
+      0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+      100% { opacity: 0; transform: translateY(-28px) scale(0.95); filter: blur(8px); }
+    }
+    .smoke-away {
+      animation: fadeSmoke 1.1s forwards ease-out;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 transition-colors duration-300">
+
+  <!-- Toast ειδοποιήσεων -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg text-center max-w-[90vw]"></div>
+
+  <div class="max-w-md mx-auto px-4 pt-5">
+    <!-- HEADER -->
+    <header class="mb-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-11 h-11 rounded-full border-2 border-[#d4af37] bg-white flex items-center justify-center overflow-hidden shadow-sm">
+            <img src="logo.png" alt="αξί-ζω" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <span class="hidden text-xs font-extrabold text-[#b8860b] tracking-tight">αξί-ζω</span>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span class="font-extrabold text-xl tracking-tight">αξί-ζω</span>
+            <span class="text-xs font-bold text-[#b8860b] dark:text-[#fbbf24] tracking-wide">app</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap justify-end">
+          <span id="streakBadge" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 flex items-center gap-1">
+            <span class="text-[#d4af37]">★</span> <span id="streakCount">1</span> ημ.
+          </span>
+          <button type="button" onclick="toggleDarkMode()" id="themeBtn" class="px-2.5 py-1.5 rounded-full text-xs font-semibold card-surface flex items-center gap-1">
+            🌙 Νύχτα
+          </button>
+          <button type="button" onclick="toggleSoundMaster()" id="soundBtn" class="px-2.5 py-1.5 rounded-full text-xs font-semibold card-surface flex items-center gap-1">
+            🔊 Ήχος
+          </button>
+        </div>
+      </div>
+
+      <!-- SLOGAN -->
+      <p id="headerSlogan" class="mt-3 text-center text-xs font-semibold text-slate-700 leading-relaxed px-2">
+        Το προηγούμενο δευτερόλεπτο είναι παρελθόν, το επόμενο είναι μέλλον, μόνο το <span class="text-[#0284c7] dark:text-[#38bdf8] font-extrabold">Τώρα</span> υπάρχει
+      </p>
+    </header>
+
+    <!-- ΣΤΟΧΟΣ ΗΜΕΡΑΣ -->
+    <div class="card-surface rounded-2xl px-4 py-2.5 mb-4 flex items-center justify-between text-xs font-semibold">
+      <span class="text-slate-500 dark:text-slate-400">Στόχος Ημέρας:</span>
+      <div class="flex items-center gap-3">
+        <span id="goalBreath" class="text-slate-400">○ 1 Αναπνοή</span>
+        <span id="goalAff" class="text-slate-400">○ 1 Δήλωση</span>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: ΑΝΑΠΝΟΗ ==================== -->
+    <section id="tab-breath" class="tab-panel active">
+      <div class="card-surface rounded-3xl p-5 mb-4">
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl soft-pill mb-4 text-xs font-semibold">
+          <button type="button" onclick="setBreathMode('stress')" id="mode-stress" class="py-2 px-2 rounded-xl bg-white text-[#0284c7] shadow-sm transition">Ένταση / Άγχος</button>
+          <button type="button" onclick="setBreathMode('sleep')" id="mode-sleep" class="py-2 px-2 rounded-xl text-slate-500 transition">Ύπνος / Ηρεμία</button>
+          <button type="button" onclick="setBreathMode('discharge')" id="mode-discharge" class="py-2 px-2 rounded-xl text-slate-500 transition">Άμεση Αποφόρτιση</button>
+          <button type="button" onclick="setBreathMode('grounding')" id="mode-grounding" class="py-2 px-2 rounded-xl text-slate-500 transition">Γείωση 5-4-3-2-1</button>
+        </div>
+
+        <div id="breath-exercise-view">
+          <div class="info-box rounded-2xl p-3.5 mb-4 text-xs leading-relaxed">
+            <span class="font-bold text-[#0284c7] dark:text-[#38bdf8]">Πώς γίνεται:</span>
+            <span id="breathHowTo">Πάτησε «Έναρξη Αναπνοής». Όταν η μπλε μπάλα μεγαλώνει, πάρε αέρα από τη μύτη μετρώντας 1-2-3-4. Όταν μικραίνει, βγάλε τον αέρα αργά από το στόμα.</span>
+          </div>
+
+          <div class="flex items-center justify-between mb-4">
+            <p id="breathSubtitle" class="text-xs text-slate-500 dark:text-slate-400 max-w-[75%]">Ισορροπημένη αναπνοή (4-4) για άμεση αποφόρτιση από φόβο &amp; ένταση</p>
+            <span class="px-3 py-1 rounded-xl bg-sky-100 text-[#0284c7] text-xs font-bold shrink-0">Κύκλος <span id="cycleCount">0</span></span>
+          </div>
+
+          <div class="relative w-56 h-56 mx-auto my-6 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-2 border-dashed border-[#d4af37]"></div>
+            <div id="breathOrb" class="breath-orb w-40 h-40 rounded-full bg-[#0284c7] text-white flex flex-col items-center justify-center shadow-lg border-2 border-[#d4af37]">
+              <span id="orbMainText" class="text-lg font-extrabold tracking-tight text-center px-3">Είσαι ασφαλής</span>
+              <span id="orbSubText" class="text-xs text-sky-100 mt-1">Πάτησε Έναρξη</span>
+            </div>
+          </div>
+
+          <p class="text-center text-xs text-slate-500 dark:text-slate-400 mb-5">Πάρε μία στιγμή για σένα. Είσαι εδώ, στο παρόν, και έχεις τον έλεγχο.</p>
+
+          <div class="flex items-center gap-2.5 mb-5">
+            <button type="button" onclick="toggleBreathing()" id="startBreathBtn" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+              ▶ Έναρξη Αναπνοής
+            </button>
+            <button type="button" onclick="resetBreathing()" title="Επαναφορά" class="w-12 h-12 rounded-2xl soft-pill text-[#0284c7] flex items-center justify-center font-bold text-lg transition">
+              ↻
+            </button>
+          </div>
+
+          <!-- 11 ΦΥΣΙΚΟΙ & ΘΕΡΑΠΕΥΤΙΚΟΙ ΗΧΟΙ -->
+          <div class="border-t border-slate-200 dark:border-slate-700 pt-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-2.5">Ήχοι Χαλάρωσης</p>
+            <div class="flex flex-wrap justify-center gap-1.5" id="ambientButtons">
+              <button type="button" onclick="selectAmbient('none', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0284c7] text-white">Σιωπή</button>
+              <button type="button" onclick="selectAmbient('waves', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🌊 Κύματα</button>
+              <button type="button" onclick="selectAmbient('rain', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🌧️ Βροχή</button>
+              <button type="button" onclick="selectAmbient('wind', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🍃 Αεράκι</button>
+              <button type="button" onclick="selectAmbient('432', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🎵 432Hz</button>
+              <button type="button" onclick="selectAmbient('stream', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">💧 Ρυάκι</button>
+              <button type="button" onclick="selectAmbient('fire', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🔥 Τζάκι</button>
+              <button type="button" onclick="selectAmbient('forest', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🌲 Δάσος</button>
+              <button type="button" onclick="selectAmbient('528', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">✨ 528Hz</button>
+              <button type="button" onclick="selectAmbient('night', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🌙 Νύχτα</button>
+              <button type="button" onclick="selectAmbient('birds', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🐦 Πουλιά</button>
+              <button type="button" onclick="selectAmbient('bowls', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🧘 Κύμβαλα</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: ΓΕΙΩΣΗ 5-4-3-2-1 -->
+        <div id="grounding-view" class="hidden">
+          <div class="info-box rounded-2xl p-3.5 mb-4 text-xs leading-relaxed">
+            <span class="font-bold text-[#0284c7] dark:text-[#38bdf8]">Πώς γίνεται:</span> Κοίταξε γύρω σου στον χώρο. Βρες 5 πράγματα που βλέπεις, 4 που ακουμπάς, 3 που ακούς, 2 που μυρίζεις και 1 που γεύεσαι, και πάτησε το κουμπί σε κάθε βήμα!
+          </div>
+          <div id="groundingCard" class="text-center py-6">
+            <span id="groundStepBadge" class="inline-block px-3 py-1 rounded-full bg-sky-100 text-[#0284c7] text-xs font-bold mb-3">Βήμα 1 από 5</span>
+            <h3 id="groundStepTitle" class="text-2xl font-extrabold mb-2">5 Πράγματα που ΒΛΕΠΕΙΣ</h3>
+            <p id="groundStepDesc" class="text-sm text-slate-500 dark:text-slate-400 mb-6">Κοίταξε ήρεμα γύρω σου και ονόμασε 5 αντικείμενα που βλέπεις τώρα.</p>
+            <button type="button" onclick="nextGroundingStep()" id="groundNextBtn" class="w-full py-3.5 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-sm shadow-md transition">
+              Επόμενο
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ΠΛΑΙΣΙΟ ΔΙΑΜΟΙΡΑΣΜΟΥ ΣΤΗΝ ΠΡΩΤΗ ΣΕΛΙΔΑ -->
+      <div class="card-surface rounded-3xl p-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold">Βοήθησε έναν δικό σου άνθρωπο</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Μοιράσου το app του αξί-ζω με όποιον το χρειάζεται.</p>
+          </div>
+          <button type="button" onclick="handleShareClick('home')" class="px-3.5 py-2.5 rounded-2xl bg-[#0284c7] text-white font-bold text-xs shrink-0 shadow-sm">
+            🔗 Μοιράσου το
+          </button>
+        </div>
+        <div id="shareOptionsBoxHome" class="hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2 text-xs">
+          <p class="font-bold text-center">Στείλε το app του αξί-ζω ως δώρο:</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="shareVia('wa')" class="py-2.5 px-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold">WhatsApp</button>
+            <button type="button" onclick="shareVia('viber')" class="py-2.5 px-2 rounded-xl bg-[#7360F2] hover:bg-[#624ee3] text-white font-bold">Viber</button>
+            <button type="button" onclick="shareVia('copy')" class="py-2.5 px-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold">Αντιγραφή</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ΑΠΟΦΟΡΤΙΣΗ ==================== -->
+    <section id="tab-release" class="tab-panel">
+      <div class="card-surface rounded-3xl p-5">
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl soft-pill mb-4 text-xs font-semibold">
+          <button type="button" onclick="setReleaseSub('vent')" id="rel-vent-btn" class="py-2 rounded-xl bg-white text-[#0284c7] shadow-sm">Ελεύθερη Εκτόνωση</button>
+          <button type="button" onclick="setReleaseSub('beliefs')" id="rel-beliefs-btn" class="py-2 rounded-xl text-slate-500">Αλλαγή Πεποιθήσεων</button>
+        </div>
+
+        <div id="release-vent-view">
+          <div class="info-box rounded-2xl p-3.5 mb-4 text-xs leading-relaxed">
+            <span class="font-bold text-[#0284c7] dark:text-[#38bdf8]">Πώς γίνεται:</span> Διάλεξε μια ερώτηση αν θέλεις βοήθεια να ξεκινήσεις και γράψε μέσα στο κουτί ό,τι σε στεναχωρεί, σε θυμώνει ή σε βαραίνει. Μόλις πατήσεις «Απελευθέρωση», τα λόγια σου σβήνουν σαν καπνός και φεύγει το βάρος!
+          </div>
+
+          <h2 class="text-lg font-extrabold mb-1">Άφησε ό,τι σε βαραίνει</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Πάτησε μια ερώτηση ή γράψε ελεύθερα ό,τι νιώθεις τώρα:</p>
+
+          <!-- Καθοδηγητικές Ερωτήσεις Εκτόνωσης -->
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" onclick="setVentPrompt('Τι με βαραίνει ή με αγχώνει περισσότερο αυτή τη στιγμή;')" class="px-2.5 py-1.5 rounded-xl soft-pill hover:opacity-80 text-xs font-semibold transition text-left">
+              • Τι με βαραίνει τώρα;
+            </button>
+            <button type="button" onclick="setVentPrompt('Ποιον φόβο ή ποια σκέψη θέλω να αφήσω πίσω μου;')" class="px-2.5 py-1.5 rounded-xl soft-pill hover:opacity-80 text-xs font-semibold transition text-left">
+              • Ποιον φόβο θέλω να αφήσω;
+            </button>
+            <button type="button" onclick="setVentPrompt('Τι με θύμωσε ή με πλήγωσε και χρειάζεται να το βγάλω από μέσα μου;')" class="px-2.5 py-1.5 rounded-xl soft-pill hover:opacity-80 text-xs font-semibold transition text-left">
+              • Τι με θύμωσε ή με πλήγωσε;
+            </button>
+            <button type="button" onclick="setVentPrompt('Τι προσπαθώ να ελέγξω ενώ δεν περνά από το χέρι μου;')" class="px-2.5 py-1.5 rounded-xl soft-pill hover:opacity-80 text-xs font-semibold transition text-left">
+              • Τι προσπαθώ να ελέγξω;
+            </button>
+          </div>
+
+          <textarea id="ventInput" rows="5" placeholder="Γράψε εδώ ό,τι σε πιέζει αυτή τη στιγμή..." class="w-full rounded-2xl input-surface p-3.5 text-sm focus:outline-none focus:border-[#0284c7] mb-3"></textarea>
+
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-[11px] text-slate-400">🔒 100% ιδιωτικό &amp; εφήμερο</span>
+            <button type="button" onclick="releaseSmoke()" class="px-5 py-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-md transition">
+              ✓ Απελευθέρωση
+            </button>
+          </div>
+
+          <div id="ventDoneMsg" class="hidden mt-4 p-4 rounded-2xl belief-new-box text-center">
+            <p class="text-sm font-bold text-[#059669] dark:text-[#34d399]">Έφυγε. Είσαι ελεύθερος από αυτό.</p>
+            <p class="text-xs opacity-80 mt-1">Πάρε μια βαθιά ανάσα. Το παρόν είναι καθαρό.</p>
+          </div>
+
+          <!-- Επαγγελματική & Νομική Ενημέρωση Απορρήτου -->
+          <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed space-y-1.5">
+            <p class="font-bold text-slate-600 dark:text-slate-300">🛡️ Πολιτική Απορρήτου &amp; Προστασία Δεδομένων:</p>
+            <p>
+              Η εφαρμογή <strong>αξί-ζω app</strong> σέβεται απόλυτα την ιδιωτικότητά σας. <strong>Κανένα προσωπικό στοιχείο, κείμενο ή καταχώριση δεν συλλέγεται, δεν καταγράφεται και δεν αποστέλλεται σε εξωτερικούς διακομιστές (servers) ή τρίτους.</strong>
+            </p>
+            <p>
+              Όσα γράφετε στην <em>Ελεύθερη Εκτόνωση</em> παραμένουν αυστηρά προσωρινά στην οθόνη σας και διαγράφονται οριστικά και αμετάκλητα τη στιγμή της απελευθέρωσης. Τυχόν προσωπικές ρυθμίσεις που επιλέγετε να αποθηκεύσετε (όπως <em>Τα 10 Κλειδιά / Άγκυρες</em>) αποθηκεύονται <strong>αποκλειστικά και μόνο τοπικά στη μνήμη της δικής σας συσκευής (Local Storage)</strong>, υπό τον πλήρη και αποκλειστικό σας έλεγχο.
+            </p>
+          </div>
+        </div>
+
+        <div id="release-beliefs-view" class="hidden">
+          <div class="info-box rounded-2xl p-3.5 mb-4 text-xs leading-relaxed">
+            <span class="font-bold text-[#0284c7] dark:text-[#38bdf8]">Πώς γίνεται:</span> Διάβασε την παλιά περιοριστική σκέψη πάνω και δες πώς μεταμορφώνεται σε νέα πεποίθηση δύναμης από κάτω. Επανάλαβέ τη καθημερινά μέχρι να γίνει δική σου!
+          </div>
+
+          <div class="flex items-center justify-between mb-2">
+            <span id="beliefCounter" class="text-[11px] font-bold text-[#0284c7] dark:text-[#38bdf8] uppercase tracking-wider">Πεποίθηση 1 / 30</span>
+          </div>
+
+          <!-- Ουδέτερο Γκρι-Μπλε αντί για κόκκινο -->
+          <div class="p-4 rounded-2xl belief-old-box mb-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#64748b] dark:text-[#94a3b8]">Παλιά Πεποίθηση</span>
+            <p id="oldBeliefText" class="text-sm font-semibold mt-1">«Δεν είμαι αρκετός και ό,τι κι αν κάνω δεν φτάνει.»</p>
+          </div>
+
+          <div class="text-center text-[#0284c7] dark:text-[#38bdf8] font-bold my-2">↓ Μεταμόρφωση ↓</div>
+
+          <!-- Πράσινο της Ανανέωσης -->
+          <div class="p-4 rounded-2xl belief-new-box mb-4">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#059669] dark:text-[#34d399]">Νέα Πεποίθηση (καθημερινή επανάληψη μέχρι να γίνει δική σου)</span>
+            <p id="newBeliefText" class="text-sm font-bold mt-1">«Αξίζω αγάπη και σεβασμό ακριβώς όπως είμαι τώρα. Κάνω το καλύτερο που μπορώ και αυτό αρκεί.»</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="prevBelief()" class="px-4 py-3 rounded-2xl soft-pill font-bold text-xs">←</button>
+            <button type="button" onclick="nextBelief()" class="flex-1 py-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs transition">
+              Επόμενη Πεποίθηση →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ΕΣΤΙΑΣΗ ==================== -->
+    <section id="tab-focus" class="tab-panel">
+      <div class="card-surface rounded-3xl p-5">
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl soft-pill mb-4 text-xs font-semibold">
+          <button type="button" onclick="setFocusSub('aff')" id="foc-aff-btn" class="py-2 rounded-xl bg-white text-[#0284c7] shadow-sm">Θετικές Δηλώσεις</button>
+          <button type="button" onclick="setFocusSub('questions')" id="foc-q-btn" class="py-2 rounded-xl text-slate-500">Ερωτήσεις Εστίασης</button>
+        </div>
+
+        <div id="focus-aff-view">
+          <div class="info-box rounded-2xl p-3.5 mb-4 text-xs leading-relaxed">
+            <span class="font-bold text-[#0284c7] dark:text-[#38bdf8]">Πώς γίνεται:</span> Γράψε το όνομά σου (αν θέλεις), διάβασε τη φράση δυνατά ή από μέσα σου και πάτησε «Άκουσέ τη» για να την ακούσεις με ζεστή καθοδήγηση!
+          </div>
+
+          <input type="text" id="userNameInput" oninput="renderAffirmation()" placeholder="Το όνομά σου (προαιρετικό)..." class="w-full rounded-xl input-surface px-3.5 py-2 text-xs mb-4 focus:outline-none focus:border-[#0284c7]">
+
+          <div class="p-6 rounded-2xl info-box text-center mb-4">
+            <span id="affCounter" class="text-[11px] font-bold text-[#0284c7] dark:text-[#38bdf8] uppercase tracking-wider">Δήλωση 1 / 30</span>
+            <p id="affDisplay" class="text-lg font-extrabold mt-3 leading-relaxed">
+              «Αγαπώ και σέβομαι τον εαυτό μου, επιλέγω να είμαι ελεύθερος, ήρεμος και ασφαλής τώρα.»
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="prevAffirmation()" class="px-4 py-3 rounded-2xl soft-pill font-bold text-xs">←</button>
+            <button type="button" onclick="toggleAffirmationPlayback()" id="playAffBtn" class="flex-1 py-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-md transition">
+              🔊 Άκουσέ τη
+            </button>
+            <button type="button" onclick="nextAffirmation()" class="px-4 py-3 rounded-2xl soft-pill font-bold text-xs">→</button>
+          </div>
+        </div>
+
+        <div id="focus-q-view" class="hidden">
+          <div class="info-box rounded-2xl p-3.5 mb-4 text-xs leading-relaxed">
+            <span class="font-bold text-[#0284c7] dark:text-[#38bdf8]">Πώς γίνεται:</span> Διάβασε την ερώτηση και δώσε 10 δευτερόλεπτα στον εαυτό σου να βρει έστω μια μικρή απάντηση. Αυτό αλλάζει αμέσως πού κοιτάζει το μυαλό σου!
+          </div>
+
+          <div class="p-6 rounded-2xl info-box text-center mb-4">
+            <span id="qCounter" class="text-[11px] font-bold text-[#0284c7] dark:text-[#38bdf8] uppercase">Ερώτηση 1 / 10</span>
+            <p id="qDisplay" class="text-base font-extrabold mt-3">Τι καλό υπάρχει στη ζωή μου αυτή τη στιγμή, όσο μικρό κι αν είναι;</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="prevFocusQuestion()" title="Προηγούμενη Ερώτηση" class="px-4 py-3 rounded-2xl soft-pill font-bold text-xs">←</button>
+            <button type="button" onclick="nextFocusQuestion()" class="flex-1 py-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs transition">
+              Επόμενη Ερώτηση →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ΑΓΚΥΡΕΣ ==================== -->
+    <section id="tab-keys" class="tab-panel">
+      <div class="card-surface rounded-3xl p-5 mb-4">
+        <div class="info-box rounded-2xl p-3.5 mb-4 text-xs leading-relaxed">
+          <span class="font-bold text-[#0284c7] dark:text-[#38bdf8]">Πώς γίνεται:</span> Διάλεξε μία από τις 3 φωνητικές άγκυρες επαναφοράς και πάτησε Play για να επαναφέρεις αμέσως το νευρικό σου σύστημα σε ηρεμία.
+        </div>
+
+        <h2 class="text-lg font-extrabold mb-3">Φωνητική Άγκυρα Επαναφοράς</h2>
+
+        <div class="space-y-2.5">
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold">Άμεση Ελευθερία &amp; Ηρεμία</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Καθοδήγηση επαναφοράς στο Τώρα</p>
+            </div>
+            <button type="button" onclick="toggleAnchorPlayback(this, 'anchor-reset', 'Είσαι ασφαλής. Άφησε τους ώμους σου να πέσουν. Το παρελθόν έφυγε, μόνο το Τώρα υπάρχει.')" class="anchor-play-btn px-4 py-2.5 rounded-xl bg-[#0284c7] text-white font-bold text-xs shrink-0">
+              ▶ Play
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold">Αυτοαξία &amp; Δύναμη</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Υπενθύμιση της εσωτερικής σου αξίας</p>
+            </div>
+            <button type="button" onclick="toggleAnchorPlayback(this, 'anchor-worth', 'Αξίζεις. Έχεις περάσει δύσκολα και στέκεσαι όρθιος. Εμπιστεύσου τον εαυτό σου σήμερα.')" class="anchor-play-btn px-4 py-2.5 rounded-xl bg-[#0284c7] text-white font-bold text-xs shrink-0">
+              ▶ Play
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold">Ήσυχος Ύπνος</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Αποφόρτιση πριν κλείσεις τα μάτια</p>
+            </div>
+            <button type="button" onclick="toggleAnchorPlayback(this, 'anchor-sleep', 'Η μέρα τελείωσε. Δεν χρειάζεται να λύσεις τίποτα απόψε. Άφησε το σώμα σου να ξεκουραστεί.')" class="anchor-play-btn px-4 py-2.5 rounded-xl bg-[#0284c7] text-white font-bold text-xs shrink-0">
+              ▶ Play
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ΤΑ 10 ΚΛΕΙΔΙΑ ΜΟΥ -->
+      <div class="card-surface rounded-3xl p-5">
+        <div class="info-box rounded-2xl p-3.5 mb-4 text-xs leading-relaxed">
+          <span class="font-bold text-[#0284c7] dark:text-[#38bdf8]">Πώς γίνεται:</span> Γράψε 10 μικρά πράγματα, ανθρώπους ή στιγμές που σου δίνουν δύναμη και χαρά. Όποτε νιώθεις πεσμένος, διάβασέ τα για να θυμάσαι όσα αξίζουν!
+        </div>
+
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-extrabold">Τα 10 Κλειδιά μου</h2>
+          <button type="button" onclick="saveKeys()" class="px-3.5 py-1.5 rounded-xl bg-[#0284c7] text-white font-bold text-xs shadow-sm">
+            💾 Αποθήκευση
+          </button>
+        </div>
+
+        <div id="keysList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: ΕΠΙΚΟΙΝΩΝΙΑ ==================== -->
+    <section id="tab-contact" class="tab-panel">
+      <div class="card-surface rounded-3xl p-5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h2 onclick="handleSecretAdminTap()" class="text-lg font-extrabold cursor-pointer">Επικοινωνία &amp; Συνεδρίες</h2>
+          <!-- Κουμπί Ενημέρωσης (Update) με μικρό κόκκινο σημάδι -->
+          <button type="button" onclick="checkAndApplyUpdate()" id="updateAppBtn" class="relative px-3 py-1.5 rounded-xl soft-pill text-[11px] font-bold flex items-center gap-1.5 transition hover:opacity-80">
+            <span>🔄 Update</span>
+            <span id="updateRedDot" class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+          Θέλεις να πας ένα βήμα βαθύτερα; Είτε ξεκινάς τώρα είτε συνεχίζεις την πορεία σου, μια προσωπική συνεδρία στο <strong>αξί-ζω</strong> σε βοηθά να ελευθερωθείς ουσιαστικά από ό,τι σε κρατά πίσω.
+        </p>
+
+        <div class="info-box rounded-2xl p-3.5 mb-5 text-xs leading-relaxed">
+          <span class="font-bold text-[#0284c7] dark:text-[#38bdf8]">Πώς γίνεται:</span> Διάλεξε έναν από τους 3 τρόπους παρακάτω (Τηλέφωνο, WhatsApp ή Viber) για να μιλήσουμε άμεσα. Αν θέλεις να βοηθήσεις έναν φίλο ή συγγενή σου, πάτησε «Μοιράσου το» κάτω!
+        </div>
+
+        <div class="space-y-2.5 mb-5">
+          <a href="tel:+35770007723" id="callLinkBtn" class="w-full py-3.5 px-4 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+            📞 Άμεση Τηλεφωνική Κλήση
+          </a>
+          <a href="https://wa.me/35799338575" target="_blank" rel="noopener" id="waLinkBtn" class="w-full py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+            💬 Μήνυμα στο WhatsApp
+          </a>
+          <a href="viber://chat?number=%2B35799338575" id="viberLinkBtn" class="w-full py-3.5 px-4 rounded-2xl bg-[#7360F2] hover:bg-[#624ee3] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+            💜 Μήνυμα στο Viber
+          </a>
+        </div>
+
+        <!-- Κρυφή Ρύθμιση Στοιχείων Επικοινωνίας (μόνο για τον διαχειριστή) -->
+        <div id="adminContactWrapper" class="hidden mb-5">
+          <button type="button" onclick="toggleContactSettings()" class="w-full py-2.5 px-3 rounded-xl soft-pill text-xs font-bold flex items-center justify-center gap-1.5 border border-[#d4af37]">
+            ⚙️ Ρύθμιση Τηλεφώνου / Links WhatsApp &amp; Viber (Admin)
+          </button>
+          <div id="contactSettingsBox" class="hidden mt-2.5 p-3.5 rounded-2xl soft-pill border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">
+            <div>
+              <label class="block font-bold mb-1">Τηλέφωνο Κλήσης:</label>
+              <input type="text" id="cfgPhone" value="+35770007723" placeholder="π.χ. +35770007723" class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white text-slate-800">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Link ή Αριθμός WhatsApp:</label>
+              <input type="text" id="cfgWa" value="https://wa.me/35799338575" placeholder="π.χ. https://wa.me/35799338575" class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white text-slate-800">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Link ή Αριθμός Viber:</label>
+              <input type="text" id="cfgViber" value="viber://chat?number=%2B35799338575" placeholder="π.χ. viber://chat?number=%2B35799338575" class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white text-slate-800">
+            </div>
+            <button type="button" onclick="saveContactLinks()" class="w-full py-2.5 rounded-xl bg-[#0284c7] text-white font-bold">
+              ✓ Αποθήκευση Στοιχείων
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold">Βοήθησε έναν δικό σου άνθρωπο</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Μοιράσου το app του αξί-ζω με όποιον το χρειάζεται.</p>
+          </div>
+          <button type="button" onclick="handleShareClick('contact')" class="px-3.5 py-2.5 rounded-2xl bg-[#0284c7] text-white font-bold text-xs shrink-0 shadow-sm">
+            🔗 Μοιράσου το
+          </button>
+        </div>
+
+        <!-- Επιλογές Κοινοποίησης -->
+        <div id="shareOptionsBoxContact" class="hidden mt-3 p-3.5 rounded-2xl soft-pill border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
+          <p class="font-bold text-center mb-1">Στείλε το app του αξί-ζω ως δώρο:</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="shareVia('wa')" class="py-2.5 px-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold">WhatsApp</button>
+            <button type="button" onclick="shareVia('viber')" class="py-2.5 px-2 rounded-xl bg-[#7360F2] hover:bg-[#624ee3] text-white font-bold">Viber</button>
+            <button type="button" onclick="shareVia('copy')" class="py-2.5 px-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold">Αντιγραφή</button>
+          </div>
+        </div>
+
+        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">1.2</span></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white dark:bg-[#111827] border-t border-slate-200 dark:border-slate-800 px-2 py-2 z-50">
+    <div class="max-w-md mx-auto grid grid-cols-5 gap-1 text-[11px] font-bold">
+      <button type="button" onclick="switchTab('breath', this)" class="nav-btn flex flex-col items-center py-1 text-[#0284c7]">
+        <span class="text-lg">☀️</span>
+        <span>Αναπνοή</span>
+      </button>
+      <button type="button" onclick="switchTab('release', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400">
+        <span class="text-lg">📝</span>
+        <span>Αποφόρτιση</span>
+      </button>
+      <button type="button" onclick="switchTab('focus', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400">
+        <span class="text-lg">✨</span>
+        <span>Εστίαση</span>
+      </button>
+      <button type="button" onclick="switchTab('keys', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400">
+        <span class="text-lg">⚓</span>
+        <span>Άγκυρες</span>
+      </button>
+      <button type="button" onclick="switchTab('contact', this)" class="nav-btn relative flex flex-col items-center py-1 text-slate-400">
+        <span id="navUpdateDot" class="absolute top-1 right-4 w-2 h-2 rounded-full bg-red-500"></span>
+        <span class="text-lg">📞</span>
+        <span>Επικοινωνία</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const APP_VERSION = '1.2';
+    let soundEnabled = true;
+    let isBreathing = false;
+    let breathMode = 'stress';
+    let breathTimer = null;
+    let cycles = 0;
+    let groundingStep = 0;
+    let beliefIndex = 0;
+    let affIndex = 0;
+    let qIndex = 0;
+
+    let currentAudio = null;
+    let isAudioPlaying = false;
+    let activePlayType = null; // 'aff' ή 'anchor'
+    let activeAnchorBtn = null;
+
+    let audioCtx = null;
+    let ambientNodes = [];
+    let birdTimer = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toastBanner');
+      t.innerText = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('text-[#0284c7]');
+        b.classList.add('text-slate-400');
+      });
+      btn.classList.remove('text-slate-400');
+      btn.classList.add('text-[#0284c7]');
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      document.getElementById('themeBtn').innerText = isDark ? '☀️ Μέρα' : '🌙 Νύχτα';
+      const slogan = document.getElementById('headerSlogan');
+      if (isDark) {
+        slogan.classList.remove('text-slate-700');
+        slogan.classList.add('text-slate-200');
+      } else {
+        slogan.classList.remove('text-slate-200');
+        slogan.classList.add('text-slate-700');
+      }
+    }
+
+    function toggleSoundMaster() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').innerText = soundEnabled ? '🔊 Ήχος' : '🔇 Σίγαση';
+      if (!soundEnabled) {
+        stopAmbient();
+        stopAllVoicePlayback();
+      }
+    }
+
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playChime(freq) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.45);
+      } catch (e) {}
+    }
+
+    function stopAmbient() {
+      clearTimeout(birdTimer);
+      birdTimer = null;
+      ambientNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} });
+      ambientNodes = [];
+    }
+
+    // Φυσικό, μελωδικό κελάηδισμα πουλιών (Web Audio)
+    function startBirdsSound(ctx) {
+      function chirp() {
+        if (!soundEnabled || !birdTimer) return;
+        const now = ctx.currentTime;
+        const notes = 2 + Math.floor(Math.random() * 3);
+        let offset = 0;
+
+        for (let i = 0; i < notes; i++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const base = 1800 + Math.random() * 900;
+          const dur = 0.09 + Math.random() * 0.08;
+
+          osc.frequency.setValueAtTime(base, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(base * (1.22 + Math.random() * 0.15), now + offset + dur * 0.6);
+          osc.frequency.exponentialRampToValueAtTime(base * 0.95, now + offset + dur);
+
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.025, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + dur + 0.02);
+
+          offset += dur + 0.06 + Math.random() * 0.08;
+        }
+        birdTimer = setTimeout(chirp, 1600 + Math.random() * 2600);
+      }
+      birdTimer = setTimeout(chirp, 200);
+    }
+
+    function selectAmbient(type, btn) {
+      document.querySelectorAll('.amb-btn').forEach(b => {
+        b.classList.remove('bg-[#0284c7]', 'text-white');
+        b.classList.add('soft-pill');
+      });
+      btn.classList.remove('soft-pill');
+      btn.classList.add('bg-[#0284c7]', 'text-white');
+
+      stopAmbient();
+      if (type === 'none' || !soundEnabled) return;
+
+      try {
+        const ctx = getAudioCtx();
+        if (type === 'birds') {
+          startBirdsSound(ctx);
+          return;
+        }
+
+        if (type === '432' || type === '528' || type === 'bowls') {
+          const baseFreq = type === '432' ? 432 : (type === '528' ? 528 : 256);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = baseFreq;
+          gain.gain.value = 0.032;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          ambientNodes.push(osc);
+
+          if (type === 'bowls') {
+            const osc2 = ctx.createOscillator();
+            const gain2 = ctx.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.value = 384;
+            gain2.gain.value = 0.018;
+            osc2.connect(gain2);
+            gain2.connect(ctx.destination);
+            osc2.start();
+            ambientNodes.push(osc2);
+          }
+        } else {
+          const bufferSize = 2 * ctx.sampleRate;
+          const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          let lastOut = 0.0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            output[i] = (lastOut + (0.02 * white)) / 1.02;
+            lastOut = output[i];
+            output[i] *= 2.5;
+          }
+          const whiteNoise = ctx.createBufferSource();
+          whiteNoise.buffer = noiseBuffer;
+          whiteNoise.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          const freqMap = {
+            waves: 320,
+            rain: 950,
+            wind: 450,
+            stream: 1200,
+            fire: 600,
+            forest: 750,
+            night: 240
+          };
+          filter.type = 'lowpass';
+          filter.frequency.value = freqMap[type] || 500;
+
+          const gain = ctx.createGain();
+          gain.gain.value = 0.065;
+
+          whiteNoise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          whiteNoise.start();
+          ambientNodes.push(whiteNoise);
+        }
+      } catch (e) {}
+    }
+
+    const breathConfigs = {
+      stress: {
+        sub: 'Ισορροπημένη αναπνοή (4-4) για άμεση αποφόρτιση από φόβο & ένταση',
+        how: 'Πάτησε «Έναρξη Αναπνοής». Όταν η μπλε μπάλα μεγαλώνει, πάρε αέρα από τη μύτη μετρώντας 1-2-3-4. Όταν μικραίνει, βγάλε τον αέρα αργά από το στόμα.',
+        steps: [
+          { label: 'Εισπνοή', sub: '1 - 2 - 3 - 4', ms: 4000, scale: 1.25, freq: 528 },
+          { label: 'Εκπνοή', sub: 'Αργά έξω...', ms: 4000, scale: 0.92, freq: 432 }
+        ]
+      },
+      sleep: {
+        sub: 'Βαθιά χαλάρωση (4-7-8) που κατεβάζει τους παλμούς για ύπνο',
+        how: 'Πάρε αέρα από τη μύτη για 4 δευτερόλεπτα, κράτησέ τον απαλά για 7 δευτερόλεπτα και άφησέ τον να φύγει αργά για 8 δευτερόλεπτα.',
+        steps: [
+          { label: 'Εισπνοή', sub: '4 δευτ.', ms: 4000, scale: 1.25, freq: 528 },
+          { label: 'Κράτημα', sub: '7 δευτ.', ms: 7000, scale: 1.25, freq: 480 },
+          { label: 'Εκπνοή', sub: '8 δευτ. αργά', ms: 8000, scale: 0.9, freq: 432 }
+        ]
+      },
+      discharge: {
+        sub: 'Διπλή εισπνοή (3+1-5) που αδειάζει αμέσως το στρες από το σώμα',
+        how: 'Πάρε μια βαθιά εισπνοή (1-2-3), κάνε ένα μικρό επιπλέον γέμισμα αέρα (1) και άφησε όλο τον αέρα να βγει με ανακούφιση (5).',
+        steps: [
+          { label: 'Εισπνοή', sub: '1 - 2 - 3', ms: 3000, scale: 1.18, freq: 480 },
+          { label: 'Γέμισμα', sub: '+1 βαθιά', ms: 1200, scale: 1.32, freq: 528 },
+          { label: 'Εκπνοή', sub: 'Άφησέ τα όλα...', ms: 5000, scale: 0.9, freq: 432 }
+        ]
+      }
+    };
+
+    function setBreathMode(mode) {
+      stopBreathing();
+      breathMode = mode;
+      ['stress', 'sleep', 'discharge', 'grounding'].forEach(m => {
+        const b = document.getElementById('mode-' + m);
+        b.classList.remove('bg-white', 'text-[#0284c7]', 'shadow-sm');
+        b.classList.add('text-slate-500');
+      });
+      const activeBtn = document.getElementById('mode-' + mode);
+      activeBtn.classList.add('bg-white', 'text-[#0284c7]', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-500');
+
+      if (mode === 'grounding') {
+        document.getElementById('breath-exercise-view').classList.add('hidden');
+        document.getElementById('grounding-view').classList.remove('hidden');
+        groundingStep = 0;
+        renderGrounding();
+      } else {
+        document.getElementById('grounding-view').classList.add('hidden');
+        document.getElementById('breath-exercise-view').classList.remove('hidden');
+        document.getElementById('breathSubtitle').innerText = breathConfigs[mode].sub;
+        document.getElementById('breathHowTo').innerText = breathConfigs[mode].how;
+      }
+    }
+
+    function toggleBreathing() {
+      if (isBreathing) stopBreathing();
+      else startBreathing();
+    }
+
+    function startBreathing() {
+      isBreathing = true;
+      document.getElementById('startBreathBtn').innerText = '⏸ Παύση';
+      runBreathStep(0);
+    }
+
+    function stopBreathing() {
+      isBreathing = false;
+      clearTimeout(breathTimer);
+      document.getElementById('startBreathBtn').innerText = '▶ Έναρξη Αναπνοής';
+      const orb = document.getElementById('breathOrb');
+      orb.style.transform = 'scale(1)';
+      document.getElementById('orbMainText').innerText = 'Είσαι ασφαλής';
+      document.getElementById('orbSubText').innerText = 'Πάτησε Έναρξη';
+    }
+
+    function resetBreathing() {
+      stopBreathing();
+      cycles = 0;
+      document.getElementById('cycleCount').innerText = '0';
+    }
+
+    function runBreathStep(stepIdx) {
+      if (!isBreathing) return;
+      const steps = breathConfigs[breathMode].steps;
+      const step = steps[stepIdx];
+      const orb = document.getElementById('breathOrb');
+      orb.style.transitionDuration = step.ms + 'ms';
+      orb.style.transform = `scale(${step.scale})`;
+      document.getElementById('orbMainText').innerText = step.label;
+      document.getElementById('orbSubText').innerText = step.sub;
+      playChime(step.freq);
+
+      breathTimer = setTimeout(() => {
+        const nextIdx = (stepIdx + 1) % steps.length;
+        if (nextIdx === 0) {
+          cycles++;
+          document.getElementById('cycleCount').innerText = cycles;
+          document.getElementById('goalBreath').innerText = '✓ 1 Αναπνοή';
+          document.getElementById('goalBreath').classList.replace('text-slate-400', 'text-[#059669]');
+        }
+        runBreathStep(nextIdx);
+      }, step.ms);
+    }
+
+    const groundingData = [
+      { title: '5 Πράγματα που ΒΛΕΠΕΙΣ', desc: 'Κοίταξε ήρεμα γύρω σου και ονόμασε 5 αντικείμενα που βλέπεις τώρα.' },
+      { title: '4 Πράγματα που ΑΓΓΙΖΕΙΣ', desc: 'Νιώσε την υφή από τα ρούχα σου, την καρέκλα, τα χέρια σου ή το πάτωμα.' },
+      { title: '3 Πράγματα που ΑΚΟΥΣ', desc: 'Άκουσε τους ήχους γύρω σου, κοντά ή μακριά, χωρίς να τους κρίνεις.' },
+      { title: '2 Πράγματα που ΜΥΡΙΖΕΙΣ', desc: 'Πάρε μια ανάσα και παρατήρησε δύο μυρωδιές στον αέρα.' },
+      { title: '1 Πράγμα που ΓΕΥΕΣΑΙ', desc: 'Εστίασε στη γεύση μέσα στο στόμα σου. Είσαι εδώ, στο παρόν.' }
+    ];
+
+    function renderGrounding() {
+      const g = groundingData[groundingStep];
+      document.getElementById('groundStepBadge').innerText = `Βήμα ${groundingStep + 1} από 5`;
+      document.getElementById('groundStepTitle').innerText = g.title;
+      document.getElementById('groundStepDesc').innerText = g.desc;
+      document.getElementById('groundNextBtn').innerText = 'Επόμενο';
+    }
+
+    function nextGroundingStep() {
+      playChime(528);
+      if (groundingStep < 4) {
+        groundingStep++;
+        renderGrounding();
+      } else {
+        groundingStep = 0;
+        renderGrounding();
+      }
+    }
+
+    function setVentPrompt(questionText) {
+      const inp = document.getElementById('ventInput');
+      inp.value = questionText + '\n';
+      inp.focus();
+    }
+
+    function setReleaseSub(sub) {
+      document.getElementById('release-vent-view').classList.toggle('hidden', sub !== 'vent');
+      document.getElementById('release-beliefs-view').classList.toggle('hidden', sub !== 'beliefs');
+      document.getElementById('rel-vent-btn').classList.toggle('bg-white', sub === 'vent');
+      document.getElementById('rel-vent-btn').classList.toggle('text-[#0284c7]', sub === 'vent');
+      document.getElementById('rel-beliefs-btn').classList.toggle('bg-white', sub === 'beliefs');
+      document.getElementById('rel-beliefs-btn').classList.toggle('text-[#0284c7]', sub === 'beliefs');
+    }
+
+    function releaseSmoke() {
+      const inp = document.getElementById('ventInput');
+      if (!inp.value.trim()) return;
+      playChime(432);
+      inp.classList.add('smoke-away');
+      setTimeout(() => {
+        inp.value = '';
+        inp.classList.remove('smoke-away');
+        document.getElementById('ventDoneMsg').classList.remove('hidden');
+      }, 1050);
+    }
+
+    const beliefs = [
+      { old: '«Δεν είμαι αρκετός και ό,τι κι αν κάνω δεν φτάνει.»', now: '«Αξίζω αγάπη και σεβασμό ακριβώς όπως είμαι τώρα. Κάνω το καλύτερο που μπορώ και αυτό αρκεί.»' },
+      { old: '«Αν δεν τα ελέγχω όλα, θα καταρρεύσουν.»', now: '«Εστιάζω μόνο σε όσα περνούν από το χέρι μου σήμερα και αφήνω τα υπόλοιπα να κυλήσουν.»' },
+      { old: '«Τα λάθη μου δείχνουν ότι αποτυγχάνω.»', now: '«Κάθε εμπειρία μού δίνει σοφία. Μαθαίνω, εξελίσσομαι και προχωρώ πιο δυνατός.»' },
+      { old: '«Πρέπει να ευχαριστώ τους πάντες για να με αγαπούν.»', now: '«Η αγάπη δεν κερδίζεται με θυσία του εαυτού μου. Όσοι με αγαπούν αληθινά σέβονται τα όριά μου.»' },
+      { old: '«Είναι πολύ αργά για μένα να αλλάξω ή να ξεκινήσω από την αρχή.»', now: '«Κάθε στιγμή στο Τώρα είναι μια νέα αρχή. Έχω τη δύναμη να χτίσω τη ζωή που θέλω σήμερα.»' },
+      { old: '«Αν πω όχι, θα με απορρίψουν ή θα μείνω μόνος.»', now: '«Όταν λέω όχι σε ό,τι με πιέζει, λέω ναι στον εαυτό μου και την ηρεμία μου.»' },
+      { old: '«Η ζωή είναι συνεχής αγώνας και δυσκολία.»', now: '«Υπάρχουν προκλήσεις, αλλά υπάρχει και χαρά, ευκολία και υποστήριξη στη διαδρομή μου.»' },
+      { old: '«Δεν αξίζω να ξεκουράζομαι αν δεν τελειώσω τα πάντα.»', now: '«Η ξεκούραση είναι δικαίωμά μου και πηγή δύναμης, όχι πολυτέλεια.»' },
+      { old: '«Κάτι κακό θα συμβεί αν χαλαρώσω.»', now: '«Είμαι ασφαλής να χαλαρώσω και να απολαύσω την ηρεμία της παρούσας στιγμής.»' },
+      { old: '«Οι άλλοι είναι καλύτεροι και πιο ικανοί από μένα.»', now: '«Έχω τα δικά μου μοναδικά χαρίσματα και η πορεία μου δεν συγκρίνεται με κανενός άλλου.»' },
+      { old: '«Αν δείξω τα συναισθήματά μου, θα φανώ αδύναμος.»', now: '«Η ειλικρίνεια με τα συναισθήματά μου είναι σημάδι θάρρους και εσωτερικής δύναμης.»' },
+      { old: '«Το παρελθόν μου καθορίζει το μέλλον μου.»', now: '«Το παρελθόν ήταν απλώς ένα μάθημα. Σήμερα γράφω ελεύθερα το επόμενο κεφάλαιο της ζωής μου.»' },
+      { old: '«Δεν έχω τύχη στη ζωή μου.»', now: '«Αναγνωρίζω και προσελκύω ευκαιρίες, καλούς ανθρώπους και θετικές εξελίξεις κάθε μέρα.»' },
+      { old: '«Πρέπει να είμαι τέλειος για να με αποδεχτούν.»', now: '«Είμαι άνθρωπος, όχι μηχάνημα. Η αυθεντικότητά μου είναι πολύ πιο όμορφη από την τελειότητα.»' },
+      { old: '«Δεν μπορώ να εμπιστευτώ κανέναν.»', now: '«Εμπιστεύομαι τη διαίσθησή μου να ξεχωρίζει τους ανθρώπους που αξίζουν την εμπιστοσύνη μου.»' },
+      { old: '«Τα χρήματα και η αφθονία έρχονται μόνο με εξάντληση.»', now: '«Αξίζω αφθονία και ευημερία με ισορροπία, δημιουργικότητα και καθαρό μυαλό.»' },
+      { old: '«Αν αποτύχω, θα εξευτελιστώ.»', now: '«Η προσπάθεια με τιμά. Ακόμα κι αν κάτι δεν πετύχει, κερδίζω εμπειρία και προχωρώ.»' },
+      { old: '«Οι ανάγκες των άλλων είναι πιο σημαντικές από τις δικές μου.»', now: '«Φροντίζω πρώτα τη δική μου ψυχική ισορροπία ώστε να μπορώ να προσφέρω ουσιαστικά.»' },
+      { old: '«Πάντα εγώ φταίω όταν κάτι πάει στραβά.»', now: '«Αναλαμβάνω μόνο το δικό μου μερίδιο ευθύνης με καλοσύνη και αφήνω ό,τι δεν μου ανήκει.»' },
+      { old: '«Δεν μπορώ να διαχειριστώ το άγχος μου.»', now: '«Έχω τα εργαλεία, την αναπνοή μου και τη δύναμη να επαναφέρω το σώμα μου σε ηρεμία.»' },
+      { old: '«Η ευτυχία είναι για τους άλλους, όχι για μένα.»', now: '«Αξίζω κι εγώ να χαμογελώ, να νιώθω γαλήνη και να απολαμβάνω τη ζωή μου.»' },
+      { old: '«Αν δεν ανησυχώ, σημαίνει ότι αδιαφορώ.»', now: '«Η καθαρή σκέψη και η ψυχραιμία λύνουν τα προβλήματα πολύ καλύτερα από την ανησυχία.»' },
+      { old: '«Είμαι μόνος μου σε όλα.»', now: '«Υπάρχουν άνθρωποι που νοιάζονται και η ζωή μού φέρνει στήριξη όταν ανοίγομαι.»' },
+      { old: '«Δεν αξίζω συγχώρεση για τα παλιά μου λάθη.»', now: '«Συγχωρώ τον εαυτό μου. Έκανα ό,τι μπορούσα με τη συνείδηση που είχα τότε.»' },
+      { old: '«Ό,τι αγαπώ κάποτε το χάνω.»', now: '«Απολαμβάνω με ευγνωμοσύνη ό,τι έχω στο Τώρα, χωρίς τον φόβο της απώλειας.»' },
+      { old: '«Δεν έχω φωνή, η γνώμη μου δεν μετράει.»', now: '«Η φωνή μου έχει αξία και εκφράζω τις σκέψεις μου με ηρεμία και αυτοπεποίθηση.»' },
+      { old: '«Πρέπει να αντέχω τα πάντα σιωπηλά.»', now: '«Επιτρέπω στον εαυτό μου να ζητά βοήθεια και να μοιράζεται ό,τι τον βαραίνει.»' },
+      { old: '«Η αλλαγή είναι τρομακτική και επικίνδυνη.»', now: '«Κάθε αλλαγή φέρνει χώρο για κάτι καλύτερο και πιο ταιριαστό σε μένα.»' },
+      { old: '«Δεν έχω αρκετό χρόνο για τίποτα.»', now: '«Οργανώνω τη μέρα μου με ηρεμία και δίνω προτεραιότητα σε όσα έχουν πραγματική αξία.»' },
+      { old: '«Πρέπει να αποδείξω ποιος είμαι.»', now: '«Δεν χρειάζεται να αποδείξω τίποτα. Αξί-ζω απλώς και μόνο επειδή υπάρχω.»' }
+    ];
+
+    function renderBelief() {
+      document.getElementById('beliefCounter').innerText = `Πεποίθηση ${beliefIndex + 1} / ${beliefs.length}`;
+      document.getElementById('oldBeliefText').innerText = beliefs[beliefIndex].old;
+      document.getElementById('newBeliefText').innerText = beliefs[beliefIndex].now;
+    }
+
+    function nextBelief() {
+      beliefIndex = (beliefIndex + 1) % beliefs.length;
+      renderBelief();
+      playChime(528);
+    }
+
+    function prevBelief() {
+      beliefIndex = (beliefIndex - 1 + beliefs.length) % beliefs.length;
+      renderBelief();
+      playChime(432);
+    }
+
+    const affirmations = [
+      'Αγαπώ και σέβομαι τον εαυτό μου, επιλέγω να είμαι ελεύθερος, ήρεμος και ασφαλής τώρα.',
+      'Είμαι ασφαλής στο σώμα μου και έχω τον πλήρη έλεγχο των επιλογών μου.',
+      'Αφήνω το παρελθόν εκεί που ανήκει και ζω με καθαρό μυαλό στο Τώρα.',
+      'Αξίζω ηρεμία, χαρά και υγιείς σχέσεις στη ζωή μου.',
+      'Εμπιστεύομαι τη δύναμή μου να ξεπερνώ κάθε πρόκληση.',
+      'Κάθε ανάσα γεμίζει το σώμα μου με γαλήνη και φως.',
+      'Δεν χρειάζεται να αποδείξω την αξία μου σε κανέναν. Αξίζω ήδη.',
+      'Επιλέγω τη γαλήνη αντί για την ανησυχία.',
+      'Το μυαλό μου καθαρίζει και βλέπω καθαρά το επόμενο βήμα μου.',
+      'Είμαι ευγνώμων για όσα έχω και ανοιχτός σε όσα καλά έρχονται.',
+      'Συγχωρώ τον εαυτό μου για όσα δεν ήξερα τότε.',
+      'Σήμερα επιλέγω να φερθώ στον εαυτό μου με καλοσύνη.',
+      'Η εσωτερική μου ηρεμία είναι η μεγαλύτερη δύναμή μου.',
+      'Απελευθερώνω κάθε φόβο και καλωσορίζω την εμπιστοσύνη.',
+      'Έχω μέσα μου όλες τις απαντήσεις που χρειάζομαι.',
+      'Βάζω υγιή όρια με αγάπη και σταθερότητα.',
+      'Είμαι παρών σε αυτή τη στιγμή και απολαμβάνω τη ζωή μου.',
+      'Κάθε μέρα γίνομαι πιο δυνατός, πιο ήρεμος και πιο σοφός.',
+      'Αξίζω να ξεκουράζομαι χωρίς ενοχές.',
+      'Η καρδιά μου είναι ανοιχτή και ήρεμη.',
+      'Αντιμετωπίζω κάθε κατάσταση με ψυχραιμία και διαύγεια.',
+      'Επιλέγω σκέψεις που με στηρίζουν και με ανεβάζουν.',
+      'Είμαι αρκετός ακριβώς όπως είμαι.',
+      'Αφήνω ό,τι δεν μπορώ να ελέγξω και εστιάζω σε ό,τι μπορώ.',
+      'Η ενέργειά μου επιστρέφει σε μένα καθαρή και δυνατή.',
+      'Δημιουργώ μια ζωή που με γεμίζει νόημα και ηρεμία.',
+      'Ακούω το σώμα μου και σέβομαι τις ανάγκες μου.',
+      'Είμαι ελεύθερος να ξεκινήσω από την αρχή όποτε το επιλέξω.',
+      'Η γαλήνη ξεκινά από μέσα μου.',
+      'Αξί-ζω κάθε καλό που φέρνει η σημερινή μέρα.'
+    ];
+
+    function setFocusSub(sub) {
+      document.getElementById('focus-aff-view').classList.toggle('hidden', sub !== 'aff');
+      document.getElementById('focus-q-view').classList.toggle('hidden', sub !== 'questions');
+      document.getElementById('foc-aff-btn').classList.toggle('bg-white', sub === 'aff');
+      document.getElementById('foc-aff-btn').classList.toggle('text-[#0284c7]', sub === 'aff');
+      document.getElementById('foc-q-btn').classList.toggle('bg-white', sub === 'questions');
+      document.getElementById('foc-q-btn').classList.toggle('text-[#0284c7]', sub === 'questions');
+    }
+
+    function renderAffirmation() {
+      stopAllVoicePlayback();
+      const name = document.getElementById('userNameInput').value.trim();
+      const prefix = name ? `${name}, ` : '';
+      document.getElementById('affCounter').innerText = `Δήλωση ${affIndex + 1} / 30`;
+      document.getElementById('affDisplay').innerText = `«${prefix}${affirmations[affIndex]}»`;
+    }
+
+    function nextAffirmation() { affIndex = (affIndex + 1) % affirmations.length; renderAffirmation(); }
+    function prevAffirmation() { affIndex = (affIndex - 1 + affirmations.length) % affirmations.length; renderAffirmation(); }
+
+    function resetVoiceButtonsUI() {
+      isAudioPlaying = false;
+      activePlayType = null;
+      const affBtn = document.getElementById('playAffBtn');
+      if (affBtn) affBtn.innerText = '🔊 Άκουσέ τη';
+      document.querySelectorAll('.anchor-play-btn').forEach(b => {
+        b.innerText = '▶ Play';
+      });
+      activeAnchorBtn = null;
+    }
+
+    function stopAllVoicePlayback() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+      resetVoiceButtonsUI();
+    }
+
+    // Διπλή λειτουργία (Play / Παύση) στη Θετική Δήλωση
+    function toggleAffirmationPlayback() {
+      if (isAudioPlaying && activePlayType === 'aff') {
+        stopAllVoicePlayback();
+        return;
+      }
+      stopAllVoicePlayback();
+
+      document.getElementById('goalAff').innerText = '✓ 1 Δήλωση';
+      document.getElementById('goalAff').classList.replace('text-slate-400', 'text-[#059669]');
+
+      const file = `aff-${affIndex + 1}.m4a`;
+      const fallbackText = document.getElementById('affDisplay').innerText.replace(/[«»]/g, '');
+
+      isAudioPlaying = true;
+      activePlayType = 'aff';
+      document.getElementById('playAffBtn').innerText = '⏸ Παύση';
+
+      playAudioWithFallback(file, fallbackText);
+    }
+
+    // Διπλή λειτουργία (Play / Παύση) στις Φωνητικές Άγκυρες
+    function toggleAnchorPlayback(btn, filename, fallbackText) {
+      if (isAudioPlaying && activePlayType === 'anchor' && activeAnchorBtn === btn) {
+        stopAllVoicePlayback();
+        return;
+      }
+      stopAllVoicePlayback();
+
+      isAudioPlaying = true;
+      activePlayType = 'anchor';
+      activeAnchorBtn = btn;
+      btn.innerText = '⏸ Παύση';
+
+      playAudioWithFallback(`${filename}.m4a`, fallbackText);
+    }
+
+    function playAudioWithFallback(filename, fallbackText) {
+      if (!soundEnabled) {
+        resetVoiceButtonsUI();
+        return;
+      }
+      playChime(432);
+
+      const audio = new Audio(filename);
+      currentAudio = audio;
+      audio.onended = () => resetVoiceButtonsUI();
+      audio.play().catch(() => {
+        if (window.speechSynthesis) {
+          const u = new SpeechSynthesisUtterance(fallbackText);
+          u.lang = 'el-GR';
+          u.rate = 0.9;
+          u.onend = () => resetVoiceButtonsUI();
+          u.onerror = () => resetVoiceButtonsUI();
+          window.speechSynthesis.speak(u);
+        } else {
+          resetVoiceButtonsUI();
+        }
+      });
+    }
+
+    const focusQuestions = [
+      'Τι καλό υπάρχει στη ζωή μου αυτή τη στιγμή, όσο μικρό κι αν είναι;',
+      'Ποιο είναι το ένα μικρό βήμα που μπορώ να κάνω σήμερα για να νιώσω καλύτερα;',
+      'Για ποιο πράγμα είμαι περήφανος στον εαυτό μου τον τελευταίο μήνα;',
+      'Τι θα συμβούλευα τον καλύτερό μου φίλο αν ένιωθε ό,τι νιώθω εγώ τώρα;',
+      'Πώς θέλω να νιώθω απόψε πριν κοιμηθώ;',
+      'Ποια δύσκολη στιγμή ξεπέρασα στο παρελθόν ενώ νόμιζα ότι δεν θα τα καταφέρω;',
+      'Τι μπορώ να αφήσω σήμερα για να ελαφρύνω το μυαλό μου;',
+      'Ποιος άνθρωπος ή ποια συνήθεια μου δίνει ηρεμία;',
+      'Τι χρειάζεται το σώμα μου αυτή τη στιγμή (νερό, ξεκούραση, κίνηση);',
+      'Αν ήμουν ήδη ήρεμος και δυνατός, ποια απόφαση θα έπαιρνα τώρα;'
+    ];
+
+    function nextFocusQuestion() {
+      qIndex = (qIndex + 1) % focusQuestions.length;
+      document.getElementById('qCounter').innerText = `Ερώτηση ${qIndex + 1} / 10`;
+      document.getElementById('qDisplay').innerText = focusQuestions[qIndex];
+      playChime(528);
+    }
+
+    function prevFocusQuestion() {
+      qIndex = (qIndex - 1 + focusQuestions.length) % focusQuestions.length;
+      document.getElementById('qCounter').innerText = `Ερώτηση ${qIndex + 1} / 10`;
+      document.getElementById('qDisplay').innerText = focusQuestions[qIndex];
+      playChime(432);
+    }
+
+    // --- ΤΑ 10 ΚΛΕΙΔΙΑ ---
+    const defaultKeys = [
+      'Η αναπνοή μου — με επαναφέρει πάντα στο Τώρα',
+      'Οι άνθρωποι που με αγαπούν αληθινά',
+      'Ένας ήρεμος περίπατος στη φύση ή δίπλα στη θάλασσα',
+      'Όλες οι δύσκολες στιγμές που ήδη έχω ξεπεράσει',
+      '', '', '', '', '', ''
+    ];
+
+    function renderKeys() {
+      const container = document.getElementById('keysList');
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('axizo_10_keys') || 'null'); } catch (e) {}
+      const list = Array.isArray(saved) && saved.length === 10 ? saved : defaultKeys;
+
+      container.innerHTML = list.map((val, i) => `
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-sky-100 text-[#0284c7] text-xs font-extrabold flex items-center justify-center shrink-0">${i + 1}</span>
+          <input type="text" id="keyInput_${i}" value="${val.replace(/"/g, '&quot;')}" placeholder="Γράψε το κλειδί #${i + 1}..." class="w-full rounded-xl input-surface px-3 py-2 text-xs focus:outline-none focus:border-[#0284c7]">
+        </div>
+      `).join('');
+    }
+
+    function saveKeys() {
+      const list = [];
+      for (let i = 0; i < 10; i++) {
+        list.push(document.getElementById('keyInput_' + i).value.trim());
+      }
+      try { localStorage.setItem('axizo_10_keys', JSON.stringify(list)); } catch (e) {}
+      playChime(528);
+      showToast('Τα 10 Κλειδιά σου αποθηκεύτηκαν!');
+    }
+
+    // --- ΑΠΟΚΡΥΨΗ ΡΥΘΜΙΣΕΩΝ ΕΠΙΚΟΙΝΩΝΙΑΣ ΓΙΑ ΑΠΛΟΥΣ ΧΡΗΣΤΕΣ ---
+    let adminTapCount = 0;
+    let adminTapTimer = null;
+
+    function handleSecretAdminTap() {
+      adminTapCount++;
+      clearTimeout(adminTapTimer);
+      adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2000);
+      if (adminTapCount >= 5) {
+        adminTapCount = 0;
+        const wrap = document.getElementById('adminContactWrapper');
+        wrap.classList.toggle('hidden');
+        try {
+          if (!wrap.classList.contains('hidden')) {
+            localStorage.setItem('axizo_is_admin', '1');
+            showToast('Λειτουργία Διαχειριστή ενεργοποιήθηκε.');
+          } else {
+            localStorage.removeItem('axizo_is_admin');
+            showToast('Λειτουργία Διαχειριστή αποκρύφτηκε.');
+          }
+        } catch (e) {}
+      }
+    }
+
+    function initAdminVisibility() {
+      const params = new URLSearchParams(window.location.search);
+      let isAdmin = params.get('admin') === '1';
+      try {
+        if (isAdmin) localStorage.setItem('axizo_is_admin', '1');
+        else if (localStorage.getItem('axizo_is_admin') === '1') isAdmin = true;
+      } catch (e) {}
+      if (isAdmin) {
+        document.getElementById('adminContactWrapper').classList.remove('hidden');
+      }
+    }
+
+    function toggleContactSettings() {
+      document.getElementById('contactSettingsBox').classList.toggle('hidden');
+    }
+
+    function applyContactLinks(phone, wa, viber) {
+      if (phone) document.getElementById('callLinkBtn').href = 'tel:' + phone.replace(/\s+/g, '');
+      if (wa) {
+        document.getElementById('waLinkBtn').href = wa.startsWith('http') ? wa : 'https://wa.me/' + wa.replace(/[^0-9]/g, '');
+      }
+      if (viber) {
+        document.getElementById('viberLinkBtn').href = viber.startsWith('viber') || viber.startsWith('http') ? viber : 'viber://chat?number=' + encodeURIComponent(viber);
+      }
+    }
+
+    function saveContactLinks() {
+      const phone = document.getElementById('cfgPhone').value.trim();
+      const wa = document.getElementById('cfgWa').value.trim();
+      const viber = document.getElementById('cfgViber').value.trim();
+      try {
+        localStorage.setItem('axizo_contact', JSON.stringify({ phone, wa, viber }));
+      } catch (e) {}
+      applyContactLinks(phone, wa, viber);
+      document.getElementById('contactSettingsBox').classList.add('hidden');
+      showToast('Τα στοιχεία επικοινωνίας αποθηκεύτηκαν!');
+    }
+
+    function loadSavedContacts() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('axizo_contact') || 'null');
+        if (saved) {
+          if (saved.phone) document.getElementById('cfgPhone').value = saved.phone;
+          if (saved.wa) document.getElementById('cfgWa').value = saved.wa;
+          if (saved.viber) document.getElementById('cfgViber').value = saved.viber;
+          applyContactLinks(saved.phone, saved.wa, saved.viber);
+        }
+      } catch (e) {}
+    }
+
+    // --- UPDATE ΕΦΑΡΜΟΓΗΣ ΜΕ ΚΟΚΚΙΝΟ ΣΗΜΑΔΑΚΙ ---
+    function initUpdateBadge() {
+      try {
+        const seenVer = localStorage.getItem('axizo_seen_version');
+        if (seenVer === APP_VERSION) {
+          document.getElementById('updateRedDot').classList.add('hidden');
+          document.getElementById('navUpdateDot').classList.add('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function checkAndApplyUpdate() {
+      playChime(528);
+      try { localStorage.setItem('axizo_seen_version', APP_VERSION); } catch (e) {}
+      document.getElementById('updateRedDot').classList.add('hidden');
+      document.getElementById('navUpdateDot').classList.add('hidden');
+      showToast('Η εφαρμογή ανανεώθηκε στην τελευταία έκδοση (' + APP_VERSION + ')!');
+
+      if (window.location.href.startsWith('http')) {
+        setTimeout(() => {
+          const cleanUrl = window.location.href.split('?')[0];
+          window.location.href = cleanUrl + '?v=' + Date.now();
+        }, 900);
+      }
+    }
+
+    // --- SHARE / ΔΙΑΜΟΙΡΑΣΜΟΣ ---
+    const SHARE_GIFT_MSG = 'Σε σκέφτηκα και ήθελα να σου κάνω δώρο το app του αξί-ζω! Όποτε νιώθεις πίεση, άγχος ή χρειάζεσαι μια βαθιά ανάσα μέσα στη μέρα, μπες για 1 λεπτό. Είναι ένα μικρό καταφύγιο ηρεμίας στο κινητό σου. Είναι δωρεάν, χωρίς εγγραφές, που σε επαναφέρει αμέσως!';
+
+    function handleShareClick(source) {
+      const boxId = source === 'home' ? 'shareOptionsBoxHome' : 'shareOptionsBoxContact';
+      const box = document.getElementById(boxId);
+      if (box) box.classList.toggle('hidden');
+
+      const hasHttpUrl = window.location.href.startsWith('http');
+      if (navigator.share && hasHttpUrl) {
+        navigator.share({
+          title: 'αξί-ζω app',
+          text: SHARE_GIFT_MSG,
+          url: window.location.href.split('?')[0]
+        }).catch(() => {});
+      }
+    }
+
+    function copyTextSafely(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Το μήνυμα-δώρο αντιγράφηκε!');
+        }).catch(() => {
+          fallbackExecCopy(text);
+        });
+      } else {
+        fallbackExecCopy(text);
+      }
+    }
+
+    function fallbackExecCopy(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.focus();
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Το μήνυμα-δώρο αντιγράφηκε!');
+      } catch (e) {
+        showToast('Έτοιμο για επικόλληση!');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function shareVia(method) {
+      const url = window.location.href.startsWith('http') ? window.location.href.split('?')[0] : '';
+      const msg = url ? `${SHARE_GIFT_MSG}\n${url}` : SHARE_GIFT_MSG;
+
+      if (method === 'wa') {
+        const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
+        const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!win) window.location.href = waUrl;
+      } else if (method === 'viber') {
+        copyTextSafely(msg);
+        const viberUrl = 'viber://forward?text=' + encodeURIComponent(msg);
+        const a = document.createElement('a');
+        a.href = viberUrl;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+        }, 500);
+      } else {
+        copyTextSafely(msg);
+      }
+    }
+
+    // Αρχικοποίηση
+    renderKeys();
+    loadSavedContacts();
+    initAdminVisibility();
+    initUpdateBadge();
+  </script>
+</body>
+</html>
