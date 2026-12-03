@@ -285,7 +285,7 @@
           Λάβε 1–2 φορές την εβδομάδα ένα σύντομο ηχητικό, βίντεο ή σκέψη από το <strong>αξί-ζω</strong> για να σε επαναφέρει στο Τώρα. <em>(Χωρίς spam, απενεργοποιείται όποτε θέλεις).</em>
         </p>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="requestPushSubscription()" class="flex-1 py-2.5 px-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-sm transition">
+          <button type="button" id="homePushToggleBtn" onclick="togglePushSubscription()" class="flex-1 py-2.5 px-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-sm transition">
             ✓ Ενεργοποίηση Ειδοποιήσεων
           </button>
           <button type="button" onclick="dismissPushInvite()" class="py-2.5 px-3 rounded-2xl soft-pill text-xs font-semibold">
@@ -576,9 +576,9 @@
         <div class="mt-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
           <div>
             <p class="text-xs font-bold">🔔 Μηνύματα &amp; Ηχητικά αξί-ζω</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Λάβε ειδοποίηση όταν ανεβαίνει νέο μήνυμα ή βίντεο.</p>
+            <p id="contactPushStatusText" class="text-[11px] text-slate-500 dark:text-slate-400">Λάβε ειδοποίηση όταν ανεβαίνει νέο μήνυμα ή βίντεο.</p>
           </div>
-          <button type="button" onclick="requestPushSubscription()" class="px-3.5 py-2.5 rounded-2xl soft-pill font-bold text-xs shrink-0">
+          <button type="button" id="contactPushToggleBtn" onclick="togglePushSubscription()" class="px-3.5 py-2.5 rounded-2xl soft-pill font-bold text-xs shrink-0">
             Ενεργοποίηση
           </button>
         </div>
@@ -1506,6 +1506,8 @@
     }
 
     // --- PUSH NOTIFICATIONS (ONESIGNAL) ---
+    let oneSignalInstance = null;
+
     function isPushSupportedOrigin() {
       try {
         const host = window.location.hostname || '';
@@ -1515,17 +1517,43 @@
       }
     }
 
-    function hidePushCardIfSubscribed(OneSignal) {
+    function isUserPushSubscribed(OneSignal) {
       try {
-        const isGranted = Boolean(
-          (OneSignal && OneSignal.Notifications && OneSignal.Notifications.permission) ||
+        const sdk = OneSignal || oneSignalInstance;
+        const hasPerm = Boolean(
+          (sdk && sdk.Notifications && sdk.Notifications.permission) ||
           (typeof Notification !== 'undefined' && Notification.permission === 'granted')
         );
-        if (isGranted) {
-          const card = document.getElementById('pushInviteCard');
-          if (card) card.classList.add('hidden');
-        }
-      } catch (e) {}
+        const optedIn = sdk && sdk.User && sdk.User.PushSubscription
+          ? Boolean(sdk.User.PushSubscription.optedIn)
+          : hasPerm;
+        return hasPerm && optedIn;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function syncPushButtonsUI(OneSignal) {
+      const subscribed = isUserPushSubscribed(OneSignal);
+      const homeBtn = document.getElementById('homePushToggleBtn');
+      const contactBtn = document.getElementById('contactPushToggleBtn');
+      const statusText = document.getElementById('contactPushStatusText');
+      const inviteCard = document.getElementById('pushInviteCard');
+
+      if (homeBtn) {
+        homeBtn.innerText = subscribed ? '🔕 Απενεργοποίηση Ειδοποιήσεων' : '✓ Ενεργοποίηση Ειδοποιήσεων';
+      }
+      if (contactBtn) {
+        contactBtn.innerText = subscribed ? 'Απενεργοποίηση' : 'Ενεργοποίηση';
+      }
+      if (statusText) {
+        statusText.innerText = subscribed
+          ? 'Οι ειδοποιήσεις push είναι ενεργές σε αυτή τη συσκευή.'
+          : 'Λάβε ειδοποίηση όταν ανεβαίνει νέο μήνυμα ή βίντεο.';
+      }
+      if (inviteCard && subscribed) {
+        inviteCard.classList.add('hidden');
+      }
     }
 
     function initPushNotifications() {
@@ -1534,22 +1562,27 @@
           const card = document.getElementById('pushInviteCard');
           if (card) card.classList.add('hidden');
         }
-        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-          const card = document.getElementById('pushInviteCard');
-          if (card) card.classList.add('hidden');
-        }
       } catch (e) {}
+
+      syncPushButtonsUI(null);
 
       if (!ONESIGNAL_APP_ID || !isPushSupportedOrigin()) return;
 
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(async function(OneSignal) {
         try {
+          oneSignalInstance = OneSignal;
           await OneSignal.init({
             appId: ONESIGNAL_APP_ID,
             allowLocalhostAsSecureOrigin: true
           });
-          hidePushCardIfSubscribed(OneSignal);
+          syncPushButtonsUI(OneSignal);
+
+          if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.addEventListener === 'function') {
+            OneSignal.User.PushSubscription.addEventListener('change', function() {
+              syncPushButtonsUI(OneSignal);
+            });
+          }
         } catch (e) {}
       });
     }
@@ -1560,7 +1593,7 @@
       try { localStorage.setItem('axizo_push_dismissed', '1'); } catch (e) {}
     }
 
-    async function requestPushSubscription() {
+    async function togglePushSubscription() {
       playChime(528);
       if (!ONESIGNAL_APP_ID) {
         showToast('Οι ειδοποιήσεις ρυθμίζονται από τον διαχειριστή.');
@@ -1574,46 +1607,44 @@
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(async function(OneSignal) {
         try {
-          if (OneSignal && OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
+          oneSignalInstance = OneSignal;
+          const currentlySubscribed = isUserPushSubscribed(OneSignal);
+
+          if (currentlySubscribed) {
+            if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optOut === 'function') {
+              await OneSignal.User.PushSubscription.optOut();
+            }
+            syncPushButtonsUI(OneSignal);
+            showToast('Οι ειδοποιήσεις push απενεργοποιήθηκαν σε αυτή τη συσκευή.');
+            return;
+          }
+
+          if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+            showToast('Οι ειδοποιήσεις είναι μπλοκαρισμένες στις ρυθμίσεις του browser.');
+            return;
+          }
+
+          if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
             await OneSignal.Notifications.requestPermission();
           } else if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
             await Notification.requestPermission();
           }
-          hidePushCardIfSubscribed(OneSignal);
-          showToast('Ευχαριστούμε! Θα λαμβάνεις τα μηνύματα του αξί-ζω.');
+
+          if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.optIn === 'function') {
+            await OneSignal.User.PushSubscription.optIn();
+          }
+
+          syncPushButtonsUI(OneSignal);
+          if (isUserPushSubscribed(OneSignal)) {
+            try { localStorage.removeItem('axizo_push_dismissed'); } catch (e) {}
+            showToast('Ευχαριστούμε! Θα λαμβάνεις τα μηνύματα του αξί-ζω.');
+          } else {
+            showToast('Η άδεια ειδοποιήσεων δεν δόθηκε.');
+          }
         } catch (e) {
-          showToast('Δεν ήταν δυνατή η ενεργοποίηση των ειδοποιήσεων.');
+          showToast('Δεν ήταν δυνατή η ενημέρωση των ειδοποιήσεων.');
         }
       });
-    }
-
-    function dismissPushInvite() {
-      const card = document.getElementById('pushInviteCard');
-      if (card) card.classList.add('hidden');
-      try { localStorage.setItem('axizo_push_dismissed', '1'); } catch (e) {}
-    }
-
-    async function requestPushSubscription() {
-      playChime(528);
-      if (!ONESIGNAL_APP_ID) {
-        showToast('Οι ειδοποιήσεις ρυθμίζονται από τον διαχειριστή.');
-        return;
-      }
-      if (!isPushSupportedOrigin()) {
-        showToast('Οι Push ειδοποιήσεις ενεργοποιούνται στο επίσημο link της εφαρμογής.');
-        return;
-      }
-      if (window.OneSignalDeferred) {
-        window.OneSignalDeferred.push(async function(OneSignal) {
-          try {
-            await OneSignal.Notifications.requestPermission();
-            dismissPushInvite();
-            showToast('Ευχαριστούμε! Θα λαμβάνεις τα μηνύματα του αξί-ζω.');
-          } catch (e) {
-            showToast('Δεν ήταν δυνατή η ενεργοποίηση των ειδοποιήσεων.');
-          }
-        });
-      }
     }
 
     // Αρχικοποίηση
