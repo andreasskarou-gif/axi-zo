@@ -583,7 +583,7 @@
           </button>
         </div>
 
-        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">1.8</span></p>
+        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">1.9</span></p>
       </div>
     </section>
   </div>
@@ -616,7 +616,7 @@
   </nav>
 
   <script>
-    const APP_VERSION = '1.8';
+    const APP_VERSION = '1.9';
     // Κωδικός εφαρμογής αξί-ζω στο OneSignal
     const ONESIGNAL_APP_ID = '78bbeda6-5102-4b56-8359-084e1eae1450';
 
@@ -1351,8 +1351,34 @@
         if (seenVer === APP_VERSION) {
           document.getElementById('updateRedDot').classList.add('hidden');
           document.getElementById('navUpdateDot').classList.add('hidden');
+        } else {
+          document.getElementById('updateRedDot').classList.remove('hidden');
+          document.getElementById('navUpdateDot').classList.remove('hidden');
         }
       } catch (e) {}
+    }
+
+    async function checkAndApplyUpdate() {
+      playChime(528);
+      try {
+        localStorage.setItem('axizo_seen_version', APP_VERSION);
+        localStorage.removeItem('axizo_dismissed_msg');
+      } catch (e) {}
+      document.getElementById('updateRedDot').classList.add('hidden');
+      document.getElementById('navUpdateDot').classList.add('hidden');
+      showToast('Γίνεται ανανέωση στην τελευταία έκδοση (' + APP_VERSION + ')...');
+
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {}
+
+      const targetUrl = new URL(window.location.href);
+      targetUrl.searchParams.set('v', APP_VERSION);
+      targetUrl.searchParams.set('t', Date.now().toString());
+      window.location.replace(targetUrl.toString());
     }
 
     function checkAndApplyUpdate() {
