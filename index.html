@@ -1515,9 +1515,26 @@
       }
     }
 
+    function hidePushCardIfSubscribed(OneSignal) {
+      try {
+        const isGranted = Boolean(
+          (OneSignal && OneSignal.Notifications && OneSignal.Notifications.permission) ||
+          (typeof Notification !== 'undefined' && Notification.permission === 'granted')
+        );
+        if (isGranted) {
+          const card = document.getElementById('pushInviteCard');
+          if (card) card.classList.add('hidden');
+        }
+      } catch (e) {}
+    }
+
     function initPushNotifications() {
       try {
         if (localStorage.getItem('axizo_push_dismissed') === '1') {
+          const card = document.getElementById('pushInviteCard');
+          if (card) card.classList.add('hidden');
+        }
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
           const card = document.getElementById('pushInviteCard');
           if (card) card.classList.add('hidden');
         }
@@ -1530,14 +1547,43 @@
         try {
           await OneSignal.init({
             appId: ONESIGNAL_APP_ID,
-            serviceWorkerParam: { scope: '/axi-zo/' },
-            serviceWorkerPath: '/axi-zo/OneSignalSDKWorker.js'
+            allowLocalhostAsSecureOrigin: true
           });
-          if (OneSignal.Notifications && OneSignal.Notifications.permission) {
-            const card = document.getElementById('pushInviteCard');
-            if (card) card.classList.add('hidden');
-          }
+          hidePushCardIfSubscribed(OneSignal);
         } catch (e) {}
+      });
+    }
+
+    function dismissPushInvite() {
+      const card = document.getElementById('pushInviteCard');
+      if (card) card.classList.add('hidden');
+      try { localStorage.setItem('axizo_push_dismissed', '1'); } catch (e) {}
+    }
+
+    async function requestPushSubscription() {
+      playChime(528);
+      if (!ONESIGNAL_APP_ID) {
+        showToast('Οι ειδοποιήσεις ρυθμίζονται από τον διαχειριστή.');
+        return;
+      }
+      if (!isPushSupportedOrigin()) {
+        showToast('Οι Push ειδοποιήσεις ενεργοποιούνται στο επίσημο link της εφαρμογής.');
+        return;
+      }
+
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          if (OneSignal && OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
+            await OneSignal.Notifications.requestPermission();
+          } else if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
+            await Notification.requestPermission();
+          }
+          hidePushCardIfSubscribed(OneSignal);
+          showToast('Ευχαριστούμε! Θα λαμβάνεις τα μηνύματα του αξί-ζω.');
+        } catch (e) {
+          showToast('Δεν ήταν δυνατή η ενεργοποίηση των ειδοποιήσεων.');
+        }
       });
     }
 
