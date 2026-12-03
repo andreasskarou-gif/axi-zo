@@ -643,10 +643,8 @@
 
   <script>
     const APP_VERSION = '2.5';
-    // Κωδικός εφαρμογής αξί-ζω στο OneSignal
     const ONESIGNAL_APP_ID = '78bbeda6-5102-4b56-8359-084e1eae1450';
 
-    // Δημιουργία τέλειου τετράγωνου App Icon (512x512) χωρίς παραμόρφωση για iOS & Android
     function generateSquareAppIcon() {
       const img = new Image();
       img.onload = function() {
@@ -1668,7 +1666,6 @@
             }
             syncPushButtonsUI(OneSignal);
           } catch (e) {
-            // Συνεχίζουμε με ασφάλεια ακόμα κι αν το SDK αργήσει ή πετάξει σφάλμα δικτύου
           } finally {
             clearTimeout(timeoutId);
             resolve(oneSignalInstance);
@@ -1786,7 +1783,6 @@
       const banner = document.getElementById('installAppBanner');
       if (!banner) return;
 
-      // Αν ανοίγει ήδη ως εγκατεστημένη εφαρμογή από την αρχική οθόνη, δεν εμφανίζουμε τίποτα
       if (isRunningAsInstalledApp()) {
         banner.classList.add('hidden');
         return;
@@ -1837,7 +1833,6 @@
       playChime(528);
       const guideBox = document.getElementById('installGuideBox');
 
-      // 1. Αν ο browser (Android Chrome/Edge) υποστηρίζει άμεση εγκατάσταση με 1 κλικ:
       if (deferredInstallPrompt) {
         try {
           deferredInstallPrompt.prompt();
@@ -1850,7 +1845,6 @@
         } catch (err) {}
       }
 
-      // 2. Αλλιώς δείχνουμε καθαρή οπτική οδηγία ανάλογα με τη συσκευή:
       const { isIOS, isInAppBrowser } = detectMobileEnv();
       guideBox.classList.remove('hidden');
 
@@ -1892,3 +1886,13 @@
     loadLiveBroadcast();
     initPushNotifications();
     initSmartInstallBanner();
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') {
+        loadLiveBroadcast();
+        syncPushButtonsUI(oneSignalInstance);
+      }
+    });
+  </script>
+</body>
+</html>
