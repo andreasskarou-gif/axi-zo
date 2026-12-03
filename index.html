@@ -1465,14 +1465,32 @@
             }
           });
 
+          <!-- ... existing code ... -->
           const textEl = document.getElementById('liveBroadcastText');
           const mediaEl = document.getElementById('liveBroadcastMedia');
           mediaEl.innerHTML = '';
 
           if (textLines.length > 0) {
-            textEl.innerText = textLines.join('\n');
+            // Καθαρίζουμε το κείμενο από ειδικούς χαρακτήρες HTML και κάνουμε κάθε link πατητό
+            const rawText = textLines.join('\n');
+            const escapedText = rawText
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;');
+
+            const urlRegex = /(https?:\/\/[^\s<]+)/gi;
+            const linkedHtml = escapedText.replace(urlRegex, function(matchedUrl) {
+              const cleanUrl = matchedUrl.replace(/[.,;!?)]+$/g, '');
+              const trailingPunct = matchedUrl.slice(cleanUrl.length);
+              return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="underline font-extrabold text-[#0284c7] dark:text-[#38bdf8] break-all">${cleanUrl}</a>${trailingPunct}`;
+            });
+
+            textEl.innerHTML = linkedHtml;
             textEl.classList.remove('hidden');
           }
+
+          if (audioFile) {
 
           if (audioFile) {
             const btn = document.createElement('button');
