@@ -1465,13 +1465,11 @@
             }
           });
 
-          <!-- ... existing code ... -->
           const textEl = document.getElementById('liveBroadcastText');
           const mediaEl = document.getElementById('liveBroadcastMedia');
           mediaEl.innerHTML = '';
 
           if (textLines.length > 0) {
-            // Καθαρίζουμε το κείμενο από ειδικούς χαρακτήρες HTML και κάνουμε κάθε link πατητό
             const rawText = textLines.join('\n');
             const escapedText = rawText
               .replace(/&/g, '&amp;')
@@ -1489,8 +1487,6 @@
             textEl.innerHTML = linkedHtml;
             textEl.classList.remove('hidden');
           }
-
-          if (audioFile) {
 
           if (audioFile) {
             const btn = document.createElement('button');
