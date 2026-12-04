@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta id="colorSchemeMeta" name="color-scheme" content="only light">
   <title>αξί-ζω app</title>
   <!-- Εικονίδια Εφαρμογής για Κινητό & Tablet (iPhone, iPad & Android) -->
-  <link rel="manifest" href="manifest.json?v=2.8">
+  <link rel="manifest" href="manifest.json?v=3.0">
   <link id="faviconLink" rel="icon" type="image/png" href="icon-512.png">
   <link id="appleIconLink" rel="apple-touch-icon" sizes="180x180" href="icon-512.png">
   <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta id="appleStatusBarMeta" name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="αξί-ζω">
-  <meta name="theme-color" content="#0284c7">
+  <meta id="themeColorMeta" name="theme-color" content="#e8f1f8">
   <!-- OneSignal Web Push SDK -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
@@ -32,18 +33,36 @@
       --slate-neutral: #64748b;
       --emerald-renew: #059669;
     }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #e8f1f8;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
       text-rendering: optimizeLegibility;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: max(1.25rem, env(safe-area-inset-top));
+      padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
     }
     body.dark-mode {
       background-color: #0b1221;
       color: #f8fafc;
+    }
+    .bottom-nav-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      padding-top: 0.55rem;
+      padding-bottom: max(0.95rem, env(safe-area-inset-bottom));
     }
     .input-surface {
       background-color: #f8fafc;
@@ -149,28 +168,28 @@
     }
   </style>
 </head>
-<body class="min-h-screen transition-colors duration-300">
+<body class="transition-colors duration-300">
 
   <!-- Toast ειδοποιήσεων -->
-  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg text-center max-w-[90vw]"></div>
+  <div id="toastBanner" style="top: max(1rem, env(safe-area-inset-top));" class="fixed left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg text-center max-w-[90vw]"></div>
 
-  <div class="max-w-md md:max-w-lg mx-auto px-4 pt-5">
+  <div class="max-w-md md:max-w-lg mx-auto px-3.5 sm:px-4 pt-2">
     <!-- HEADER -->
     <header class="mb-4">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-1.5">
         <div class="flex items-center shrink-0">
-          <img src="logo.png" alt="αξί-ζω" class="h-14 w-auto object-contain" onerror="if(!this.dataset.triedRemote){this.dataset.triedRemote='1';this.src='https://andreasskarou-gif.github.io/axi-zo/logo.png';}else{this.style.display='none';this.nextElementSibling.style.display='inline';}">
+          <img src="logo.png" alt="αξί-ζω" class="h-12 sm:h-14 w-auto object-contain" onerror="if(!this.dataset.triedRemote){this.dataset.triedRemote='1';this.src='https://andreasskarou-gif.github.io/axi-zo/logo.png';}else{this.style.display='none';this.nextElementSibling.style.display='inline';}">
           <span class="hidden text-lg font-extrabold text-[#b8860b] tracking-tight">αξί-ζω</span>
         </div>
 
-        <div class="flex items-center gap-1.5 flex-wrap justify-end">
-          <span id="streakBadge" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 flex items-center gap-1">
+        <div class="flex items-center gap-1 sm:gap-1.5 justify-end shrink-0">
+          <span id="streakBadge" class="px-2 sm:px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-sky-100 text-sky-700 flex items-center gap-1 whitespace-nowrap">
             <span class="text-[#d4af37]">★</span> <span id="streakCount">1</span> ημ.
           </span>
-          <button type="button" onclick="toggleDarkMode()" id="themeBtn" class="px-2.5 py-1.5 rounded-full text-xs font-semibold card-surface flex items-center gap-1">
+          <button type="button" onclick="toggleDarkMode()" id="themeBtn" class="px-2 sm:px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold card-surface flex items-center gap-1 whitespace-nowrap">
             🌙 Νύχτα
           </button>
-          <button type="button" onclick="toggleSoundMaster()" id="soundBtn" class="px-2.5 py-1.5 rounded-full text-xs font-semibold card-surface flex items-center gap-1">
+          <button type="button" onclick="toggleSoundMaster()" id="soundBtn" class="px-2 sm:px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold card-surface flex items-center gap-1 whitespace-nowrap">
             🔊 Ήχος
           </button>
         </div>
@@ -194,11 +213,11 @@
     <!-- ΕΞΥΠΝΗ ΜΠΑΡΑ ΕΓΚΑΤΑΣΤΑΣΗΣ APP (iPhone, iPad & Android Phone/Tablet) -->
     <div id="installAppBanner" class="hidden card-surface rounded-2xl p-3.5 mb-4 border border-[#0284c7]/40">
       <div class="flex items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-[#0284c7] text-white flex items-center justify-center text-base shrink-0 shadow-sm">
             📲
           </div>
-          <div>
+          <div class="min-w-0">
             <p class="text-xs font-extrabold install-title">Βάλε το αξί-ζω στη συσκευή σου</p>
             <p id="installBannerSub" class="text-[11px] install-sub">Ανοίγει αμέσως σαν κανονική εφαρμογή.</p>
           </div>
@@ -243,15 +262,15 @@
             <span id="breathHowTo">Πάτησε «Έναρξη Αναπνοής». Όταν η μπλε μπάλα μεγαλώνει, πάρε αέρα από τη μύτη μετρώντας 1-2-3-4. Όταν μικραίνει, βγάλε τον αέρα αργά από το στόμα.</span>
           </div>
 
-          <div class="flex items-center justify-between mb-4">
-            <p id="breathSubtitle" class="text-xs text-slate-500 dark:text-slate-400 max-w-[75%]">Ισορροπημένη αναπνοή (4-4) για άμεση αποφόρτιση από φόβο &amp; ένταση</p>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <p id="breathSubtitle" class="text-xs text-slate-500 dark:text-slate-400 min-w-0">Ισορροπημένη αναπνοή (4-4) για άμεση αποφόρτιση από φόβο &amp; ένταση</p>
             <span class="px-3 py-1 rounded-xl bg-sky-100 text-[#0284c7] text-xs font-bold shrink-0">Κύκλος <span id="cycleCount">0</span></span>
           </div>
 
-          <div class="relative w-56 h-56 mx-auto my-6 flex items-center justify-center">
+          <div class="relative w-52 h-52 sm:w-56 sm:h-56 mx-auto my-5 flex items-center justify-center">
             <div class="absolute inset-0 rounded-full border-2 border-dashed border-[#d4af37]"></div>
-            <div id="breathOrb" class="breath-orb w-40 h-40 rounded-full bg-[#0284c7] text-white flex flex-col items-center justify-center shadow-lg border-2 border-[#d4af37]">
-              <span id="orbMainText" class="text-lg font-extrabold tracking-tight text-center px-3">Είσαι ασφαλής</span>
+            <div id="breathOrb" class="breath-orb w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-[#0284c7] text-white flex flex-col items-center justify-center shadow-lg border-2 border-[#d4af37]">
+              <span id="orbMainText" class="text-base sm:text-lg font-extrabold tracking-tight text-center px-3">Είσαι ασφαλής</span>
               <span id="orbSubText" class="text-xs text-sky-100 mt-1">Πάτησε Έναρξη</span>
             </div>
           </div>
@@ -262,7 +281,7 @@
             <button type="button" onclick="toggleBreathing()" id="startBreathBtn" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
               ▶ Έναρξη Αναπνοής
             </button>
-            <button type="button" onclick="resetBreathing()" title="Επαναφορά" class="w-12 h-12 rounded-2xl soft-pill text-[#0284c7] dark:text-[#38bdf8] flex items-center justify-center font-bold text-lg transition">
+            <button type="button" onclick="resetBreathing()" title="Επαναφορά" class="w-12 h-12 rounded-2xl soft-pill text-[#0284c7] dark:text-[#38bdf8] flex items-center justify-center font-bold text-lg transition shrink-0">
               ↻
             </button>
           </div>
@@ -306,7 +325,7 @@
       <!-- ΠΛΑΙΣΙΟ ΔΙΑΜΟΙΡΑΣΜΟΥ ΣΤΗΝ ΠΡΩΤΗ ΣΕΛΙΔΑ -->
       <div class="card-surface rounded-3xl p-4">
         <div class="flex items-center justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <p class="text-xs font-bold">Βοήθησε έναν δικό σου άνθρωπο</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Μοιράσου το app του αξί-ζω με όποιον το χρειάζεται.</p>
           </div>
@@ -339,7 +358,7 @@
           <button type="button" id="homePushToggleBtn" onclick="togglePushSubscription()" class="flex-1 py-2.5 px-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-sm transition">
             ✓ Ενεργοποίηση Ειδοποιήσεων
           </button>
-          <button type="button" onclick="dismissPushInvite()" class="py-2.5 px-3 rounded-2xl soft-pill text-xs font-semibold">
+          <button type="button" onclick="dismissPushInvite()" class="py-2.5 px-3 rounded-2xl soft-pill text-xs font-semibold shrink-0">
             Όχι τώρα
           </button>
         </div>
@@ -382,7 +401,7 @@
 
           <div class="flex items-center justify-between gap-3">
             <span class="text-[11px] text-slate-500 dark:text-slate-400">🔒 100% ιδιωτικό — διαγράφεται οριστικά</span>
-            <button type="button" onclick="releaseSmoke()" class="px-5 py-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-md transition">
+            <button type="button" onclick="releaseSmoke()" class="px-5 py-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-md transition shrink-0">
               ✓ Απελευθέρωση
             </button>
           </div>
@@ -486,7 +505,7 @@
 
         <div class="space-y-2.5">
           <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-            <div>
+            <div class="min-w-0">
               <h3 class="text-sm font-bold">Άμεση Ελευθερία &amp; Ηρεμία</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Καθοδήγηση επαναφοράς στο Τώρα</p>
             </div>
@@ -496,7 +515,7 @@
           </div>
 
           <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-            <div>
+            <div class="min-w-0">
               <h3 class="text-sm font-bold">Αυτοαξία &amp; Δύναμη</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Υπενθύμιση της εσωτερικής σου αξίας</p>
             </div>
@@ -506,7 +525,7 @@
           </div>
 
           <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-            <div>
+            <div class="min-w-0">
               <h3 class="text-sm font-bold">Ήσυχος Ύπνος</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Αποφόρτιση πριν κλείσεις τα μάτια</p>
             </div>
@@ -525,7 +544,7 @@
 
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-lg font-extrabold">Τα 10 Κλειδιά μου</h2>
-          <button type="button" onclick="saveKeys()" class="px-3.5 py-1.5 rounded-xl bg-[#0284c7] text-white font-bold text-xs shadow-sm">
+          <button type="button" onclick="saveKeys()" class="px-3.5 py-1.5 rounded-xl bg-[#0284c7] text-white font-bold text-xs shadow-sm shrink-0">
             💾 Αποθήκευση
           </button>
         </div>
@@ -540,7 +559,7 @@
         <div class="flex items-center justify-between gap-2 mb-2">
           <h2 onclick="handleSecretAdminTap()" class="text-lg font-extrabold cursor-pointer">Επικοινωνία &amp; Συνεδρίες</h2>
           <!-- Κουμπί Ενημέρωσης (Update) με μικρό κόκκινο σημάδι -->
-          <button type="button" onclick="checkAndApplyUpdate()" id="updateAppBtn" class="relative px-3 py-1.5 rounded-xl soft-pill text-[11px] font-bold flex items-center gap-1.5 transition hover:opacity-80">
+          <button type="button" onclick="checkAndApplyUpdate()" id="updateAppBtn" class="relative px-3 py-1.5 rounded-xl soft-pill text-[11px] font-bold flex items-center gap-1.5 transition hover:opacity-80 shrink-0">
             <span>🔄 Update</span>
             <span id="updateRedDot" class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
           </button>
@@ -591,7 +610,7 @@
         </div>
 
         <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <p class="text-xs font-bold">Βοήθησε έναν δικό σου άνθρωπο</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Μοιράσου το app του αξί-ζω με όποιον το χρειάζεται.</p>
           </div>
@@ -612,7 +631,7 @@
 
         <!-- Κουμπί Ειδοποιήσεων στην καρτέλα Επικοινωνία -->
         <div class="mt-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <p class="text-xs font-bold">🔔 Μηνύματα &amp; Ηχητικά αξί-ζω</p>
             <p id="contactPushStatusText" class="text-[11px] text-slate-500 dark:text-slate-400">Λάβε ειδοποίηση όταν ανεβαίνει νέο μήνυμα ή βίντεο.</p>
           </div>
@@ -651,40 +670,40 @@
           </div>
         </div>
 
-        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">2.8</span></p>
+        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">3.0</span></p>
       </div>
     </section>
   </div>
 
   <!-- BOTTOM NAVIGATION -->
-  <nav class="fixed bottom-0 inset-x-0 bg-white dark:bg-[#111827] border-t border-slate-200 dark:border-slate-800 px-2 pt-2 z-50" style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));">
-    <div class="max-w-md md:max-w-lg mx-auto grid grid-cols-5 gap-1 text-[11px] font-bold">
-      <button type="button" onclick="switchTab('breath', this)" class="nav-btn flex flex-col items-center py-1 text-[#0284c7]">
-        <span class="text-lg">☀️</span>
-        <span>Αναπνοή</span>
+  <nav class="bottom-nav-bar bg-white dark:bg-[#111827] border-t border-slate-200 dark:border-slate-800 px-1 shadow-lg">
+    <div class="max-w-md md:max-w-lg mx-auto grid grid-cols-5 gap-0.5 text-[10px] sm:text-[11px] font-bold">
+      <button type="button" onclick="switchTab('breath', this)" class="nav-btn min-w-0 flex flex-col items-center justify-center py-1 text-[#0284c7]">
+        <span class="text-base sm:text-lg leading-none mb-1">☀️</span>
+        <span class="truncate max-w-full">Αναπνοή</span>
       </button>
-      <button type="button" onclick="switchTab('release', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400">
-        <span class="text-lg">📝</span>
-        <span>Αποφόρτιση</span>
+      <button type="button" onclick="switchTab('release', this)" class="nav-btn min-w-0 flex flex-col items-center justify-center py-1 text-slate-400">
+        <span class="text-base sm:text-lg leading-none mb-1">📝</span>
+        <span class="truncate max-w-full">Αποφόρτιση</span>
       </button>
-      <button type="button" onclick="switchTab('focus', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400">
-        <span class="text-lg">✨</span>
-        <span>Εστίαση</span>
+      <button type="button" onclick="switchTab('focus', this)" class="nav-btn min-w-0 flex flex-col items-center justify-center py-1 text-slate-400">
+        <span class="text-base sm:text-lg leading-none mb-1">✨</span>
+        <span class="truncate max-w-full">Εστίαση</span>
       </button>
-      <button type="button" onclick="switchTab('keys', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400">
-        <span class="text-lg">⚓</span>
-        <span>Άγκυρες</span>
+      <button type="button" onclick="switchTab('keys', this)" class="nav-btn min-w-0 flex flex-col items-center justify-center py-1 text-slate-400">
+        <span class="text-base sm:text-lg leading-none mb-1">⚓</span>
+        <span class="truncate max-w-full">Άγκυρες</span>
       </button>
-      <button type="button" onclick="switchTab('contact', this)" class="nav-btn relative flex flex-col items-center py-1 text-slate-400">
-        <span id="navUpdateDot" class="absolute top-1 right-4 w-2 h-2 rounded-full bg-red-500"></span>
-        <span class="text-lg">📞</span>
-        <span>Επικοινωνία</span>
+      <button type="button" onclick="switchTab('contact', this)" class="nav-btn relative min-w-0 flex flex-col items-center justify-center py-1 text-slate-400">
+        <span id="navUpdateDot" class="absolute top-0.5 right-3 w-2 h-2 rounded-full bg-red-500"></span>
+        <span class="text-base sm:text-lg leading-none mb-1">📞</span>
+        <span class="truncate max-w-full">Επικοινωνία</span>
       </button>
     </div>
   </nav>
 
   <script>
-    const APP_VERSION = '2.8';
+    const APP_VERSION = '3.0';
     const ONESIGNAL_APP_ID = '78bbeda6-5102-4b56-8359-084e1eae1450';
 
     function updateDailyStreak() {
@@ -758,6 +777,10 @@
     function applyDarkModeState(isDark) {
       document.documentElement.classList.toggle('dark', isDark);
       document.body.classList.toggle('dark-mode', isDark);
+      const colorSchemeMeta = document.getElementById('colorSchemeMeta');
+      if (colorSchemeMeta) colorSchemeMeta.setAttribute('content', isDark ? 'dark' : 'only light');
+      const themeColorMeta = document.getElementById('themeColorMeta');
+      if (themeColorMeta) themeColorMeta.setAttribute('content', isDark ? '#0b1221' : '#e8f1f8');
       const themeBtn = document.getElementById('themeBtn');
       if (themeBtn) themeBtn.innerText = isDark ? '☀️ Μέρα' : '🌙 Νύχτα';
       const slogan = document.getElementById('headerSlogan');
