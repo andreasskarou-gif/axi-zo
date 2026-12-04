@@ -949,8 +949,13 @@
     function getAudioCtx() {
       // iPhone: να ακούγονται οι ήχοι και με τον διακόπτη στο αθόρυβο (iOS 16.4+)
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      // iPhone: μετά από κλήση ή παραμονή στο παρασκήνιο ο ήχος μένει «κολλημένος»· φτιάχνεται καινούριος
+      if (audioCtx && (audioCtx.state === 'closed' || audioCtx.state === 'interrupted')) {
+        try { audioCtx.close(); } catch (e) {}
+        audioCtx = null;
+      }
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
 
@@ -2535,8 +2540,26 @@
         renderStreak();
         renderGoals();
         if (isBreathing) keepScreenOn(true); // το κινητό ακυρώνει το wake lock όταν φύγεις από την εφαρμογή
+        // iPhone: ο ήχος ξαναζωντανεύει με το πρώτο άγγιγμα (το iPhone δεν αφήνει ήχο χωρίς άγγιγμα)
+        if (detectMobileEnv().isApple) {
+          document.addEventListener('pointerdown', function resumeSound() {
+            if (iosAmbientToResume && ambientBtn && ambientType !== 'none') selectAmbient(ambientType, ambientBtn);
+            else if (isBreathing && soundEnabled) getAudioCtx(); // να ακούγονται ξανά τα «ντινγκ» της αναπνοής
+            iosAmbientToResume = false;
+          }, { once: true, capture: true });
+        }
+      } else if (detectMobileEnv().isApple && audioCtx) {
+        // iPhone: όταν φεύγεις από την εφαρμογή ο ήχος «παγώνει» και συχνά δεν ξαναζωντανεύει.
+        // Τον κλείνουμε καθαρά· με το επόμενο πάτημα φτιάχνεται καινούριος. (Στο Android ο ήχος συνεχίζει κανονικά.)
+        iosAmbientToResume = ambientType !== 'none';
+        stopAmbient();
+        stopAllVoicePlayback();
+        const old = audioCtx;
+        audioCtx = null;
+        setTimeout(() => { try { old.close(); } catch (e) {} }, 800); // μετά το απαλό σβήσιμο
       }
     });
+    let iosAmbientToResume = false;
   </script>
 </body>
 </html>
