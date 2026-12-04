@@ -1333,40 +1333,10 @@
       vibrateOn = localStorage.getItem('axizotest_vibrate') !== '0';
     } catch (e) {}
 
-    // iPhone: η Apple δεν δίνει navigator.vibrate σε εφαρμογές ιστού. Από iOS 18 ένα κρυφό «switch» δίνει μικρό χτύπημα (haptic) όταν πατιέται.
-    // shortcut: ένα χτύπημα ανά τμήμα του μοτίβου (όχι μεγάλη διάρκεια)· αν η Apple το κλείσει, απλώς δεν δονείται.
-    const iosHapticLabel = (function () {
-      if ('vibrate' in navigator) return false;
-      const m = (navigator.userAgent || '').match(/iPhone OS (\d+)_/);
-      return !!m && parseInt(m[1], 10) >= 18;
-    })();
-
-    // Καινούργιος αόρατος διακόπτης κάθε φορά (display:none, άρα δεν παίρνει εστίαση ούτε κλείνει το πληκτρολόγιο)
-    function iosTap() {
-      try {
-        const label = document.createElement('label');
-        label.setAttribute('aria-hidden', 'true');
-        label.style.display = 'none';
-        const input = document.createElement('input');
-        input.type = 'checkbox'; input.setAttribute('switch', '');
-        label.appendChild(input);
-        document.head.appendChild(label);
-        label.click();
-        document.head.removeChild(label);
-      } catch (e) {}
-    }
-
+    // Δόνηση μόνο όπου υπάρχει navigator.vibrate (Android). Στο iPhone δοκιμάστηκε το κόλπο με το κρυφό «switch» (iOS 18) και δεν δόνησε.
     function buzz(pattern) {
-      if (!vibrateOn) return;
-      if ('vibrate' in navigator) { try { navigator.vibrate(pattern); } catch (e) {} return; }
-      if (!iosHapticLabel) return;
-      const arr = Array.isArray(pattern) ? pattern : [pattern];
-      iosTap(); // το πρώτο αμέσως, μέσα στο ίδιο πάτημα
-      let t = arr[0] + (arr[1] || 0);
-      for (let k = 2; k < arr.length; k += 2) {
-        setTimeout(iosTap, t);
-        t += arr[k] + (arr[k + 1] || 0);
-      }
+      if (!vibrateOn || !('vibrate' in navigator)) return;
+      try { navigator.vibrate(pattern); } catch (e) {}
     }
 
     const vibrationPatterns = { 'Εισπνοή': [60], 'Γέμισμα': [40], 'Κράτημα': [25, 60, 25], 'Εκπνοή': [160] };
@@ -1392,8 +1362,8 @@
 
     function initBreathOptions() {
       setBreathDuration(breathMinutes);
-      // Το κουμπί φαίνεται μόνο όπου υπάρχει δόνηση (Android, iPhone με iOS 18+).
-      if ('vibrate' in navigator || iosHapticLabel) {
+      // Το iPhone δεν επιτρέπει δόνηση σε εφαρμογές ιστού· το κουμπί φαίνεται μόνο όπου δουλεύει.
+      if ('vibrate' in navigator) {
         const vb = document.getElementById('vibrateBtn');
         vb.classList.remove('hidden');
         setPillActive(vb, vibrateOn);
