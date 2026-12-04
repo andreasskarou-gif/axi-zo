@@ -2,21 +2,21 @@
 "name": "αξί-ζω app",
 "short_name": "αξί-ζω",
 "description": "Αναπνοή, αποφόρτιση, εστίαση και άγκυρες ηρεμίας στο Τώρα.",
-"start_url": "/axi-zo/?v=3.0",
+"start_url": "/axi-zo/?v=3.2",
 "scope": "/axi-zo/",
 "display": "standalone",
-"background_color": "#0b1221",
+"background_color": "#e8f1f8",
 "theme_color": "#e8f1f8",
 "orientation": "any",
 "icons": [
 {
-"src": "icon-512.png?v=3.0",
+"src": "icon-512.png?v=3.2",
 "sizes": "192x192",
 "type": "image/png",
 "purpose": "any"
 },
 {
-"src": "icon-512.png?v=3.0",
+"src": "icon-512.png?v=3.2",
 "sizes": "512x512",
 "type": "image/png",
 "purpose": "any maskable"
