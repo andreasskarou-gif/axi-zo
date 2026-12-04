@@ -2,17 +2,17 @@
 <html lang="el">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta id="colorSchemeMeta" name="color-scheme" content="only light">
   <title>αξί-ζω app</title>
   <!-- Εικονίδια Εφαρμογής για Κινητό & Tablet (iPhone, iPad & Android) -->
-  <link rel="manifest" href="manifest.json?v=3.0">
+  <link rel="manifest" href="manifest.json?v=3.2">
   <link id="faviconLink" rel="icon" type="image/png" href="icon-512.png">
   <link id="appleIconLink" rel="apple-touch-icon" sizes="180x180" href="icon-512.png">
   <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta id="appleStatusBarMeta" name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta id="appleStatusBarMeta" name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="αξί-ζω">
   <meta id="themeColorMeta" name="theme-color" content="#e8f1f8">
   <!-- OneSignal Web Push SDK -->
@@ -36,7 +36,10 @@
     html, body {
       width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
@@ -46,23 +49,30 @@
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
       text-rendering: optimizeLegibility;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding-top: max(1.25rem, env(safe-area-inset-top));
-      padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
     }
     body.dark-mode {
       background-color: #0b1221;
       color: #f8fafc;
     }
+    .app-scroll-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-top: max(0.85rem, env(safe-area-inset-top));
+      padding-bottom: 1.5rem;
+    }
     .bottom-nav-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      flex: 0 0 auto;
+      width: 100%;
       z-index: 50;
-      padding-top: 0.55rem;
-      padding-bottom: max(0.95rem, env(safe-area-inset-bottom));
+      padding-top: 0.5rem;
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
     }
     .input-surface {
       background-color: #f8fafc;
@@ -173,7 +183,8 @@
   <!-- Toast ειδοποιήσεων -->
   <div id="toastBanner" style="top: max(1rem, env(safe-area-inset-top));" class="fixed left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg text-center max-w-[90vw]"></div>
 
-  <div class="max-w-md md:max-w-lg mx-auto px-3.5 sm:px-4 pt-2">
+  <main id="appScrollContainer" class="app-scroll-area">
+  <div class="max-w-md md:max-w-lg mx-auto px-3.5 sm:px-4">
     <!-- HEADER -->
     <header class="mb-4">
       <div class="flex items-center justify-between gap-1.5">
@@ -670,13 +681,14 @@
           </div>
         </div>
 
-        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">3.0</span></p>
+        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">3.2</span></p>
       </div>
     </section>
   </div>
+  </main>
 
   <!-- BOTTOM NAVIGATION -->
-  <nav class="bottom-nav-bar bg-white dark:bg-[#111827] border-t border-slate-200 dark:border-slate-800 px-1 shadow-lg">
+  <nav id="bottomNavBar" class="bottom-nav-bar bg-white dark:bg-[#111827] border-t border-slate-200 dark:border-slate-800 px-1 shadow-lg">
     <div class="max-w-md md:max-w-lg mx-auto grid grid-cols-5 gap-0.5 text-[10px] sm:text-[11px] font-bold">
       <button type="button" onclick="switchTab('breath', this)" class="nav-btn min-w-0 flex flex-col items-center justify-center py-1 text-[#0284c7]">
         <span class="text-base sm:text-lg leading-none mb-1">☀️</span>
@@ -703,7 +715,7 @@
   </nav>
 
   <script>
-    const APP_VERSION = '3.0';
+    const APP_VERSION = '3.2';
     const ONESIGNAL_APP_ID = '78bbeda6-5102-4b56-8359-084e1eae1450';
 
     function updateDailyStreak() {
@@ -772,6 +784,8 @@
       });
       btn.classList.remove('text-slate-400');
       btn.classList.add('text-[#0284c7]');
+      const scroller = document.getElementById('appScrollContainer');
+      if (scroller) scroller.scrollTop = 0;
     }
 
     function applyDarkModeState(isDark) {
@@ -1890,6 +1904,19 @@
       return { isApple, isAndroid, isInAppBrowser };
     }
 
+    function applyAdaptiveBottomSafePadding() {
+      try {
+        const nav = document.getElementById('bottomNavBar');
+        if (!nav) return;
+        const { isAndroid } = detectMobileEnv();
+        if (isAndroid && isRunningAsInstalledApp()) {
+          const occludedBottom = Math.max(0, (window.screen.height || 0) - window.innerHeight);
+          const extraPad = occludedBottom < 40 ? 48 : 12;
+          nav.style.paddingBottom = extraPad + 'px';
+        }
+      } catch (e) {}
+    }
+
     function initSmartInstallBanner() {
       const banner = document.getElementById('installAppBanner');
       if (!banner) return;
@@ -2012,6 +2039,8 @@
     }
 
     // Αρχικοποίηση
+    applyAdaptiveBottomSafePadding();
+    window.addEventListener('resize', applyAdaptiveBottomSafePadding);
     initSavedTheme();
     updateDailyStreak();
     renderKeys();
