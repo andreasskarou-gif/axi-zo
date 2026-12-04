@@ -29,7 +29,7 @@
       if (savedText === '1' || savedText === '2') document.documentElement.dataset.text = savedText;
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="app.css?v=3.5">
+  <link rel="stylesheet" href="app.css?v=3.5.1">
   <style>
     :root {
       --primary: #0369a1;
@@ -68,7 +68,6 @@
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
       padding-top: max(0.85rem, env(safe-area-inset-top));
       padding-bottom: 1.5rem;
     }
@@ -218,23 +217,6 @@
   </style>
 </head>
 <body class="transition-colors duration-300">
-
-  <!-- Toast ειδοποιήσεων -->
-  <div id="toastBanner" style="top: max(1rem, env(safe-area-inset-top));" class="fixed left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg text-center max-w-[90vw]"></div>
-
-  <!-- Οδηγίες εγκατάστασης για iPhone / iPad (ανοίγει από το «Δείξε μου») -->
-  <div id="iosInstallGuide" class="hidden fixed inset-0 z-[60] bg-slate-900/60 flex items-center justify-center p-4" onclick="closeIosGuide()" role="dialog" aria-modal="true" aria-labelledby="iosGuideTitle">
-    <div class="card-surface rounded-3xl p-5 w-full max-w-sm" onclick="event.stopPropagation()">
-      <p id="iosGuideTitle" class="text-lg font-extrabold text-center mb-4">Βάλε το αξί-ζω στην οθόνη σου</p>
-      <ol class="space-y-4 text-base leading-snug">
-        <li class="flex gap-3"><span class="w-8 h-8 shrink-0 rounded-full bg-[#0369a1] text-white font-extrabold flex items-center justify-center">1</span><span id="iosStep1"></span></li>
-        <li class="flex gap-3"><span class="w-8 h-8 shrink-0 rounded-full bg-[#0369a1] text-white font-extrabold flex items-center justify-center">2</span><span>Κύλισε λίγο κάτω και πάτησε <b>«Προσθήκη στην Οθόνη Αφετηρίας»</b> <span aria-hidden="true" class="inline-block px-1 border-2 border-current rounded-md font-extrabold leading-none">+</span></span></li>
-        <li class="flex gap-3"><span class="w-8 h-8 shrink-0 rounded-full bg-[#0369a1] text-white font-extrabold flex items-center justify-center">3</span><span>Πάτησε <b>«Προσθήκη»</b>. Έτοιμο! 🎉</span></li>
-      </ol>
-      <button type="button" onclick="closeIosGuide()" class="mt-5 w-full py-3 rounded-2xl bg-[#0369a1] hover:bg-[#075985] text-white font-bold text-base">Εντάξει</button>
-    </div>
-    <div id="iosArrow" class="ios-arrow" aria-hidden="true">⬇</div>
-  </div>
 
   <main id="appScrollContainer" class="app-scroll-area">
   <div class="max-w-md md:max-w-lg mx-auto px-3.5 sm:px-4">
@@ -767,6 +749,24 @@
       </button>
     </div>
   </nav>
+
+  <!-- Μπαίνουν τελευταία ώστε το iPhone να τα δείχνει πάντα ΜΠΡΟΣΤΑ από την εφαρμογή -->
+  <!-- Toast ειδοποιήσεων -->
+  <div id="toastBanner" style="top: max(1rem, env(safe-area-inset-top));" class="fixed left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg text-center max-w-[90vw]"></div>
+
+  <!-- Οδηγίες εγκατάστασης για iPhone / iPad (ανοίγει από το «Δείξε μου») -->
+  <div id="iosInstallGuide" style="transform: translateZ(0)" class="hidden fixed inset-0 z-[60] bg-slate-900/60 flex items-center justify-center p-4" onclick="closeIosGuide()" role="dialog" aria-modal="true" aria-labelledby="iosGuideTitle">
+    <div class="card-surface rounded-3xl p-5 w-full max-w-sm" onclick="event.stopPropagation()">
+      <p id="iosGuideTitle" class="text-lg font-extrabold text-center mb-4">Βάλε το αξί-ζω στην οθόνη σου</p>
+      <ol class="space-y-4 text-base leading-snug">
+        <li class="flex gap-3"><span class="w-8 h-8 shrink-0 rounded-full bg-[#0369a1] text-white font-extrabold flex items-center justify-center">1</span><span id="iosStep1"></span></li>
+        <li class="flex gap-3"><span class="w-8 h-8 shrink-0 rounded-full bg-[#0369a1] text-white font-extrabold flex items-center justify-center">2</span><span>Κύλισε λίγο κάτω και πάτησε <b>«Προσθήκη στην Οθόνη Αφετηρίας»</b> <span aria-hidden="true" class="inline-block px-1 border-2 border-current rounded-md font-extrabold leading-none">+</span></span></li>
+        <li class="flex gap-3"><span class="w-8 h-8 shrink-0 rounded-full bg-[#0369a1] text-white font-extrabold flex items-center justify-center">3</span><span>Πάτησε <b>«Προσθήκη»</b>. Έτοιμο! 🎉</span></li>
+      </ol>
+      <button type="button" onclick="closeIosGuide()" class="mt-5 w-full py-3 rounded-2xl bg-[#0369a1] hover:bg-[#075985] text-white font-bold text-base">Εντάξει</button>
+    </div>
+    <div id="iosArrow" class="ios-arrow" aria-hidden="true">⬇</div>
+  </div>
 
   <script>
     const ONESIGNAL_APP_ID = ''; // ΔΟΚΙΜΑΣΤΙΚΗ ΕΚΔΟΣΗ: χωρίς ειδοποιήσεις, για να μη γεμίσει η λίστα συνδρομητών
