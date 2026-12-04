@@ -7,8 +7,15 @@ const CACHE = 'axizotest-v3.5';
 const AUDIO_CACHE = 'axizotest-audio';
 const CORE = ['./', 'app.css', 'manifest.json', 'logo.png', 'icon-192.png', 'icon-512.png'];
 
+// Όλες οι ηχογραφήσεις (~2,3 MB), ώστε offline να παίζουν και όσες δεν έχει ακούσει ακόμα ο χρήστης.
+const AUDIO = [...Array(30)].map((_, i) => `aff-${i + 1}.m4a`).concat(['anchor-reset.m4a', 'anchor-sleep.m4a', 'anchor-worth.m4a']);
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)));
+  e.waitUntil(Promise.all([
+    caches.open(CACHE).then(c => c.addAll(CORE)),
+    // Μία-μία και χωρίς να αποτυγχάνει η εγκατάσταση αν χαθεί κάποια· όσες υπάρχουν ήδη δεν ξανακατεβαίνουν.
+    caches.open(AUDIO_CACHE).then(c => Promise.all(AUDIO.map(f => c.match(f).then(hit => hit || c.add(f)).catch(() => {}))))
+  ]));
   self.skipWaiting();
 });
 
