@@ -1336,36 +1336,35 @@
     // iPhone: η Apple δεν δίνει navigator.vibrate σε εφαρμογές ιστού. Από iOS 18 ένα κρυφό «switch» δίνει μικρό χτύπημα (haptic) όταν πατιέται.
     // shortcut: ένα χτύπημα ανά τμήμα του μοτίβου (όχι μεγάλη διάρκεια)· αν η Apple το κλείσει, απλώς δεν δονείται.
     const iosHapticLabel = (function () {
+      if ('vibrate' in navigator) return false;
+      const m = (navigator.userAgent || '').match(/iPhone OS (\d+)_/);
+      return !!m && parseInt(m[1], 10) >= 18;
+    })();
+
+    // Καινούργιος αόρατος διακόπτης κάθε φορά (display:none, άρα δεν παίρνει εστίαση ούτε κλείνει το πληκτρολόγιο)
+    function iosTap() {
       try {
-        if ('vibrate' in navigator) return null;
-        const m = (navigator.userAgent || '').match(/iPhone OS (\d+)_/);
-        if (!m || parseInt(m[1], 10) < 18) return null;
         const label = document.createElement('label');
         label.setAttribute('aria-hidden', 'true');
-        label.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+        label.style.display = 'none';
         const input = document.createElement('input');
-        input.type = 'checkbox'; input.setAttribute('switch', ''); input.tabIndex = -1;
+        input.type = 'checkbox'; input.setAttribute('switch', '');
         label.appendChild(input);
-        document.body.appendChild(label);
-        return label;
-      } catch (e) { return null; }
-    })();
+        document.head.appendChild(label);
+        label.click();
+        document.head.removeChild(label);
+      } catch (e) {}
+    }
 
     function buzz(pattern) {
       if (!vibrateOn) return;
       if ('vibrate' in navigator) { try { navigator.vibrate(pattern); } catch (e) {} return; }
       if (!iosHapticLabel) return;
       const arr = Array.isArray(pattern) ? pattern : [pattern];
-      let t = 0;
-      for (let k = 0; k < arr.length; k += 2) {
-        setTimeout(() => {
-          try {
-            const a = document.activeElement;
-            if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a !== iosHapticLabel.firstChild) return; // μην κλείσεις το πληκτρολόγιο
-            iosHapticLabel.click();
-            iosHapticLabel.firstChild.blur();
-          } catch (e) {}
-        }, t);
+      iosTap(); // το πρώτο αμέσως, μέσα στο ίδιο πάτημα
+      let t = arr[0] + (arr[1] || 0);
+      for (let k = 2; k < arr.length; k += 2) {
+        setTimeout(iosTap, t);
         t += arr[k] + (arr[k + 1] || 0);
       }
     }
