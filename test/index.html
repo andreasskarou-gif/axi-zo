@@ -28,9 +28,22 @@
       const savedText = localStorage.getItem('axizotest_text_size');
       if (savedText === '1' || savedText === '2') document.documentElement.dataset.text = savedText;
     } catch (e) {}
+    // Safari iOS 14.0–14.4 δεν ξέρει «gap» σε flex: βάζουμε κενά με margin μόνο εκεί
+    try {
+      var fg = document.createElement('div');
+      fg.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+      fg.appendChild(document.createElement('div')); fg.appendChild(document.createElement('div'));
+      document.documentElement.appendChild(fg);
+      if (fg.scrollHeight !== 1) document.documentElement.classList.add('no-flexgap');
+      document.documentElement.removeChild(fg);
+    } catch (e) {}
   </script>
   <link rel="stylesheet" href="app.css?v=3.5.1">
   <style>
+    /* shortcut: σταθερό κενό 6px αντί για το ακριβές gap-* κάθε στοιχείου· αρκεί για τα σπάνια παλιά iOS 14.0–14.4 */
+    .no-flexgap .flex:not(.flex-col)[class*="gap-"] > * + *,
+    .no-flexgap .inline-flex:not(.flex-col)[class*="gap-"] > * + * { margin-left: 6px; }
+    .no-flexgap .flex-col[class*="gap-"] > * + * { margin-top: 6px; }
     :root {
       --primary: #0369a1;
       --primary-hover: #075985;
