@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>αξί-ζω app</title>
   <!-- Εικονίδια Εφαρμογής για Κινητό & Tablet (iPhone, iPad & Android) -->
-  <link rel="manifest" href="manifest.json?v=2.7">
+  <link rel="manifest" href="manifest.json?v=2.8">
   <link id="faviconLink" rel="icon" type="image/png" href="icon-512.png">
   <link id="appleIconLink" rel="apple-touch-icon" sizes="180x180" href="icon-512.png">
   <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
@@ -19,7 +19,7 @@
   <script>
     window.tailwind = window.tailwind || {};
     window.tailwind.config = {
-      darkMode: ['class', '.dark-mode']
+      darkMode: 'class'
     };
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -98,6 +98,12 @@
       background-color: #122940;
       border-color: #1e4266;
       color: #e2e8f0;
+    }
+    .legal-heading {
+      color: #0f172a;
+    }
+    body.dark-mode .legal-heading {
+      color: #f8fafc;
     }
     .belief-old-box {
       background-color: #e9eef4;
@@ -375,7 +381,7 @@
           <textarea id="ventInput" rows="5" placeholder="Γράψε εδώ ό,τι σε πιέζει αυτή τη στιγμή..." class="w-full rounded-2xl input-surface p-3.5 text-sm focus:outline-none focus:border-[#0284c7] mb-3"></textarea>
 
           <div class="flex items-center justify-between gap-3">
-            <span class="text-[11px] text-slate-400">🔒 100% ιδιωτικό &amp; εφήμερο</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">🔒 100% ιδιωτικό — διαγράφεται οριστικά</span>
             <button type="button" onclick="releaseSmoke()" class="px-5 py-3 rounded-2xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs shadow-md transition">
               ✓ Απελευθέρωση
             </button>
@@ -384,17 +390,6 @@
           <div id="ventDoneMsg" class="hidden mt-4 p-4 rounded-2xl belief-new-box text-center">
             <p class="text-sm font-bold text-[#059669] dark:text-[#34d399]">Έφυγε. Είσαι ελεύθερος από αυτό.</p>
             <p class="text-xs opacity-80 mt-1">Πάρε μια βαθιά ανάσα. Το παρόν είναι καθαρό.</p>
-          </div>
-
-          <!-- Επαγγελματική & Νομική Ενημέρωση Απορρήτου -->
-          <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed space-y-1.5">
-            <p class="font-bold text-slate-600 dark:text-slate-300">🛡️ Πολιτική Απορρήτου &amp; Προστασία Δεδομένων:</p>
-            <p>
-              Η εφαρμογή <strong>αξί-ζω app</strong> σέβεται απόλυτα την ιδιωτικότητά σας. <strong>Κανένα προσωπικό στοιχείο, κείμενο ή καταχώριση δεν συλλέγεται, δεν καταγράφεται και δεν αποστέλλεται σε εξωτερικούς διακομιστές (servers) ή τρίτους.</strong>
-            </p>
-            <p>
-              Όσα γράφετε στην <em>Ελεύθερη Εκτόνωση</em> παραμένουν αυστηρά προσωρινά στην οθόνη σας και διαγράφονται οριστικά και αμετάκλητα τη στιγμή της απελευθέρωσης. Τυχόν προσωπικές ρυθμίσεις που επιλέγετε να αποθηκεύσετε (όπως <em>Τα 10 Κλειδιά / Άγκυρες</em>) αποθηκεύονται <strong>αποκλειστικά και μόνο τοπικά στη μνήμη της δικής σας συσκευής (Local Storage)</strong>, υπό τον πλήρη και αποκλειστικό σας έλεγχο.
-            </p>
           </div>
         </div>
 
@@ -626,7 +621,37 @@
           </button>
         </div>
 
-        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">2.7</span></p>
+        <!-- ΕΝΙΑΙΕΣ ΣΗΜΑΝΤΙΚΕΣ ΠΛΗΡΟΦΟΡΙΕΣ ΓΙΑ ΤΗΝ ΕΦΑΡΜΟΓΗ (ΑΠΟΡΡΗΤΟ & ΥΓΕΙΑ) -->
+        <div class="mt-5 p-4 rounded-2xl info-box space-y-3 text-xs leading-relaxed">
+          <h3 class="text-sm font-extrabold text-[#0284c7] dark:text-[#38bdf8]">
+            Σημαντικές πληροφορίες για την εφαρμογή
+          </h3>
+
+          <div class="space-y-1.5">
+            <p class="font-bold legal-heading">🛡️ Πολιτική Απορρήτου &amp; Προστασία Δεδομένων</p>
+            <p>
+              Η ιδιωτικότητά σου είναι σημαντική. Η εφαρμογή <strong>αξί-ζω app</strong> δεν συλλέγει, δεν καταγράφει ούτε αποστέλλει προσωπικά δεδομένα ή πληροφορίες χρήσης σε εξωτερικούς διακομιστές (servers) ή τρίτους.
+            </p>
+            <p>
+              Όσα γράφεις στην <em>Ελεύθερη Εκτόνωση</em> είναι αυστηρά προσωρινά και διαγράφονται οριστικά τη στιγμή της απελευθέρωσης. Ό,τι επιλέγεις να αποθηκεύσεις (όπως <em>Τα 10 Κλειδιά / Άγκυρες</em>) παραμένει <strong>αποκλειστικά τοπικά στη μνήμη της δικής σου συσκευής (Local Storage)</strong>, υπό τον πλήρη έλεγχό σου.
+            </p>
+          </div>
+
+          <div class="pt-2.5 border-t border-sky-200/80 dark:border-slate-700 space-y-1.5">
+            <p class="font-bold legal-heading">⚕️ Σημαντική Διευκρίνιση για την Υγεία σου</p>
+            <p>
+              Η εφαρμογή αποτελεί ένα εργαλείο προσωπικής υποστήριξης και αποφόρτισης. Δεν αποτελεί ιατρική ή ψυχοθεραπευτική υπηρεσία, δεν αντικαθιστά καμία φαρμακευτική αγωγή, ούτε την καθοδήγηση, τη διάγνωση ή τη φροντίδα από επαγγελματία υγείας.
+            </p>
+            <p class="font-semibold legal-heading">
+              Μην αλλάζεις ή διακόπτεις οποιαδήποτε φαρμακευτική αγωγή χωρίς τη συμβουλή του αρμόδιου γιατρού σου.
+            </p>
+            <p>
+              Χρησιμοποίησέ την ως ένα επιπλέον υποστηρικτικό εργαλείο στην καθημερινότητά σου, όχι ως υποκατάστατο της επαγγελματικής φροντίδας που ενδεχομένως χρειάζεσαι.
+            </p>
+          </div>
+        </div>
+
+        <p class="mt-4 text-center text-[10px] text-slate-400">αξί-ζω app • Έκδοση <span id="appVersionLabel">2.8</span></p>
       </div>
     </section>
   </div>
@@ -659,43 +684,8 @@
   </nav>
 
   <script>
-    const APP_VERSION = '2.7';
+    const APP_VERSION = '2.8';
     const ONESIGNAL_APP_ID = '78bbeda6-5102-4b56-8359-084e1eae1450';
-
-    function ensureSquareIconFallback() {
-      const img = new Image();
-      img.onload = function() {
-        try {
-          const size = 512;
-          const canvas = document.createElement('canvas');
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-
-          ctx.fillStyle = '#0b1221';
-          ctx.fillRect(0, 0, size, size);
-
-          const padding = 56;
-          const maxDim = size - padding * 2;
-          const scale = Math.min(maxDim / img.naturalWidth, maxDim / img.naturalHeight);
-          const drawW = img.naturalWidth * scale;
-          const drawH = img.naturalHeight * scale;
-          ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
-
-          const squareDataUrl = canvas.toDataURL('image/png');
-          const appleLink = document.getElementById('appleIconLink');
-          const favLink = document.getElementById('faviconLink');
-          if (appleLink && !appleLink.getAttribute('href').includes('icon-512.png')) {
-            appleLink.href = squareDataUrl;
-          }
-          if (favLink && !favLink.getAttribute('href').includes('icon-512.png')) {
-            favLink.href = squareDataUrl;
-          }
-        } catch (e) {}
-      };
-      img.src = 'logo.png';
-    }
-    ensureSquareIconFallback();
 
     function updateDailyStreak() {
       try {
@@ -766,6 +756,7 @@
     }
 
     function applyDarkModeState(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
       document.body.classList.toggle('dark-mode', isDark);
       const themeBtn = document.getElementById('themeBtn');
       if (themeBtn) themeBtn.innerText = isDark ? '☀️ Μέρα' : '🌙 Νύχτα';
@@ -1870,7 +1861,8 @@
       const ua = navigator.userAgent || '';
       const isIPadOS = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isApple = (/iPad|iPhone|iPod/.test(ua) || isIPadOS) && !window.MSStream;
-      const isAndroid = /Android/i.test(ua);
+      const isAndroidDesktopMode = (!isApple && /Linux/i.test(ua) && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua) || isAndroidDesktopMode;
       const isInAppBrowser = /(FBAN|FBAV|Instagram|Viber|WhatsApp|Line|Messenger)/i.test(ua);
       return { isApple, isAndroid, isInAppBrowser };
     }
