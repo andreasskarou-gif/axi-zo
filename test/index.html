@@ -44,6 +44,11 @@
     .no-flexgap .flex:not(.flex-col)[class*="gap-"] > * + *,
     .no-flexgap .inline-flex:not(.flex-col)[class*="gap-"] > * + * { margin-left: 6px; }
     .no-flexgap .flex-col[class*="gap-"] > * + * { margin-top: 6px; }
+    /* κείμενο δίπλα σε στοιχείο μέσα σε flex (★ 0 ημ., 🌙 Νύχτα, 🔊 Ήχος, 🔔 Θέλεις…) */
+    .no-flexgap #streakCount { margin-right: 4px; }
+    .no-flexgap #themeBtn > span, .no-flexgap #soundBtn > span { margin-left: 4px; }
+    .no-flexgap p.flex > span:only-child { margin-right: 6px; }
+    @media (max-width: 359px) { .no-flexgap header .flex.justify-end[class*="gap-"] > * + * { margin-left: 2px; } } /* όπως το gap-0.5 στις στενές οθόνες */
     :root {
       --primary: #0369a1;
       --primary-hover: #075985;
