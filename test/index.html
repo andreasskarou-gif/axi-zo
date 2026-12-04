@@ -1338,7 +1338,7 @@
     const iosHapticLabel = (function () {
       try {
         if ('vibrate' in navigator) return null;
-        const m = (navigator.userAgent || '').match(/iPhone OS (d+)_/);
+        const m = (navigator.userAgent || '').match(/iPhone OS (\d+)_/);
         if (!m || parseInt(m[1], 10) < 18) return null;
         const label = document.createElement('label');
         label.setAttribute('aria-hidden', 'true');
