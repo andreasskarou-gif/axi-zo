@@ -895,7 +895,7 @@
       t.innerText = msg;
       t.classList.remove('hidden');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('hidden'), 3600);
+      t._timer = setTimeout(() => t.classList.add('hidden'), Math.max(3600, msg.length * 70)); // μεγάλα μηνύματα μένουν περισσότερο
     }
 
     function switchTab(tabId, btn) {
@@ -1333,6 +1333,43 @@
       vibrateOn = localStorage.getItem('axizotest_vibrate') !== '0';
     } catch (e) {}
 
+    // iPhone: η Apple δεν δίνει navigator.vibrate σε εφαρμογές ιστού. Από iOS 18 ένα κρυφό «switch» δίνει μικρό χτύπημα (haptic) όταν πατιέται.
+    // shortcut: ένα χτύπημα ανά τμήμα του μοτίβου (όχι μεγάλη διάρκεια)· αν η Apple το κλείσει, απλώς δεν δονείται.
+    const iosHapticLabel = (function () {
+      try {
+        if ('vibrate' in navigator) return null;
+        const m = (navigator.userAgent || '').match(/iPhone OS (d+)_/);
+        if (!m || parseInt(m[1], 10) < 18) return null;
+        const label = document.createElement('label');
+        label.setAttribute('aria-hidden', 'true');
+        label.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+        const input = document.createElement('input');
+        input.type = 'checkbox'; input.setAttribute('switch', ''); input.tabIndex = -1;
+        label.appendChild(input);
+        document.body.appendChild(label);
+        return label;
+      } catch (e) { return null; }
+    })();
+
+    function buzz(pattern) {
+      if (!vibrateOn) return;
+      if ('vibrate' in navigator) { try { navigator.vibrate(pattern); } catch (e) {} return; }
+      if (!iosHapticLabel) return;
+      const arr = Array.isArray(pattern) ? pattern : [pattern];
+      let t = 0;
+      for (let k = 0; k < arr.length; k += 2) {
+        setTimeout(() => {
+          try {
+            const a = document.activeElement;
+            if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a !== iosHapticLabel.firstChild) return; // μην κλείσεις το πληκτρολόγιο
+            iosHapticLabel.click();
+            iosHapticLabel.firstChild.blur();
+          } catch (e) {}
+        }, t);
+        t += arr[k] + (arr[k + 1] || 0);
+      }
+    }
+
     const vibrationPatterns = { 'Εισπνοή': [60], 'Γέμισμα': [40], 'Κράτημα': [25, 60, 25], 'Εκπνοή': [160] };
 
     function setPillActive(btn, on) {
@@ -1351,13 +1388,13 @@
       vibrateOn = !vibrateOn;
       try { localStorage.setItem('axizotest_vibrate', vibrateOn ? '1' : '0'); } catch (e) {}
       setPillActive(document.getElementById('vibrateBtn'), vibrateOn);
-      if (vibrateOn) navigator.vibrate(60);
+      buzz(60);
     }
 
     function initBreathOptions() {
       setBreathDuration(breathMinutes);
-      // Το iPhone δεν επιτρέπει δόνηση σε εφαρμογές ιστού· το κουμπί φαίνεται μόνο όπου δουλεύει.
-      if ('vibrate' in navigator) {
+      // Το κουμπί φαίνεται μόνο όπου υπάρχει δόνηση (Android, iPhone με iOS 18+).
+      if ('vibrate' in navigator || iosHapticLabel) {
         const vb = document.getElementById('vibrateBtn');
         vb.classList.remove('hidden');
         setPillActive(vb, vibrateOn);
@@ -1379,7 +1416,7 @@
       document.getElementById('orbSubText').innerText = 'Μπράβο σου 💙';
       playChime(432);
       setTimeout(() => playChime(528), 500);
-      if (vibrateOn && 'vibrate' in navigator) navigator.vibrate([100, 80, 100]);
+      buzz([100, 80, 100]);
       askMoodAfter();
     }
 
@@ -1477,7 +1514,7 @@
       document.getElementById('orbMainText').innerText = step.label;
       document.getElementById('orbSubText').innerText = step.sub;
       playChime(step.freq);
-      if (vibrateOn && 'vibrate' in navigator) navigator.vibrate(vibrationPatterns[step.label] || [50]);
+      buzz(vibrationPatterns[step.label] || [50]);
 
       breathTimer = setTimeout(() => {
         const nextIdx = (stepIdx + 1) % steps.length;
@@ -2152,7 +2189,9 @@
       }
       if (statusText) {
         if (blocked) {
-          statusText.innerText = 'Οι ειδοποιήσεις είναι μπλοκαρισμένες από τη συσκευή.';
+          statusText.innerText = detectMobileEnv().isApple
+            ? 'Είναι κλειστές από το iPhone. Άνοιξέ τες από: Ρυθμίσεις → Γνωστοποιήσεις → αξί-ζω.'
+            : 'Είναι μπλοκαρισμένες από τη συσκευή. Άνοιξέ τες από τις Ρυθμίσεις → Εφαρμογές → αξί-ζω → Ειδοποιήσεις.';
         } else if (subscribed) {
           statusText.innerText = 'Οι ειδοποιήσεις push είναι ενεργές σε αυτή τη συσκευή.';
         } else {
@@ -2246,7 +2285,7 @@
     async function togglePushSubscription() {
       playChime(528);
       if (!ONESIGNAL_APP_ID) {
-        showToast('Οι ειδοποιήσεις ρυθμίζονται από τον διαχειριστή.');
+        showToast('Στη δοκιμαστική έκδοση οι ειδοποιήσεις είναι κλειστές επίτηδες. Δοκίμασέ τες στην κανονική εφαρμογή.');
         return;
       }
       if (!isPushSupportedOrigin()) {
@@ -2263,7 +2302,10 @@
 
       if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
         syncPushButtonsUI(oneSignalInstance);
-        showToast('Οι ειδοποιήσεις είναι μπλοκαρισμένες. Επίτρεψέ τες από τις Ρυθμίσεις της συσκευής/browser.');
+        // Μετά από «Να μην επιτρέπεται» η συσκευή δεν αφήνει την εφαρμογή να ξαναρωτήσει: μόνο από τις Ρυθμίσεις
+        showToast(isApple
+          ? 'Τις είχες κλείσει από το iPhone. Άνοιξέ τες από: Ρυθμίσεις → Γνωστοποιήσεις → αξί-ζω → Να επιτρέπονται οι γνωστοποιήσεις.'
+          : 'Τις είχες μπλοκάρει. Πάτα το λουκέτο 🔒 δίπλα στη διεύθυνση (ή Ρυθμίσεις → Εφαρμογές → αξί-ζω) → Ειδοποιήσεις → Να επιτρέπονται.');
         return;
       }
 
