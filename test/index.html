@@ -2205,7 +2205,12 @@
               await OneSignal.init(Object.assign({
                 appId: ONESIGNAL_APP_ID,
                 allowLocalhostAsSecureOrigin: true,
-                persistNotification: true
+                persistNotification: true,
+                // Μία φορά, τη στιγμή που κάποιος ενεργοποιεί τις ειδοποιήσεις (αλλιώς στέλνει το αγγλικό «Thanks for subscribing!»).
+                welcomeNotification: {
+                  title: 'Καλωσήρθες στο αξί-ζω 🌿',
+                  message: 'Όποτε νιώσεις πίεση, πάρε μία ανάσα μαζί μας. Είσαι εδώ, στο Τώρα.'
+                }
               }, swOpts));
               OneSignal._axizoInitialized = true;
 
