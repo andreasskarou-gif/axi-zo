@@ -58,6 +58,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (req.headers.has('range')) return;
+  if (url.pathname.endsWith('.mp3')) return; // ο ήχος ύπνου είναι ~34 MB: δεν αποθηκεύεται στο κινητό
   const key = url.origin + url.pathname; // χωρίς ?v=…&t=… ώστε να μη γεμίζει η μνήμη με αντίγραφα
   e.respondWith(
     fetch(req)

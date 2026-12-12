@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta id="colorSchemeMeta" name="color-scheme" content="only light">
-  <title>αξί-ζω app</title>
+  <title>αξί-ζω | Υπνοθεραπεία & NLP Coaching, Λάρνακα</title>
+  <meta name="description" content="Άγχος, φόβοι, αυτοεκτίμηση, coaching αθλητών. Συνεδρίες διά ζώσης και online. Δωρεάν εφαρμογή με ασκήσεις αναπνοής και χαλάρωσης.">
+  <link rel="canonical" href="https://andreasskarou-gif.github.io/axi-zo/">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "αξί-ζω", "url": "https://andreasskarou-gif.github.io/axi-zo/", "inLanguage": "el", "description": "Άγχος, φόβοι, αυτοεκτίμηση, coaching αθλητών. Συνεδρίες διά ζώσης και online. Δωρεάν εφαρμογή με ασκήσεις αναπνοής και χαλάρωσης.", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web, iOS, Android", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "provider": {"@type": "ProfessionalService", "name": "αξί-ζω", "alternateName": "αξί-ζω Υπνοθεραπεία & NLP Coaching", "founder": {"@type": "Person", "name": "Ανδρέας Σκάρου"}, "telephone": "+35770007723", "address": {"@type": "PostalAddress", "addressLocality": "Λάρνακα", "addressCountry": "CY"}}}</script>
   <!-- Εικονίδια Εφαρμογής για Κινητό & Tablet (iPhone, iPad & Android) -->
   <link rel="manifest" href="manifest.json?v=3.5">
   <link id="faviconLink" rel="icon" type="image/png" href="icon-512.png">
@@ -243,10 +246,10 @@
     <!-- HEADER -->
     <header class="mb-4">
       <div class="flex items-center justify-between gap-1.5">
-        <div class="flex items-center shrink-0">
+        <h1 class="flex items-center shrink-0">
           <img src="logo.png" alt="αξί-ζω" class="h-10 min-[360px]:h-12 sm:h-14 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
           <span class="hidden text-lg font-extrabold text-[#8a6508] tracking-tight">αξί-ζω</span>
-        </div>
+        </h1>
 
         <div class="flex items-center gap-0.5 min-[360px]:gap-1 sm:gap-1.5 justify-end shrink-0">
           <span id="streakBadge" class="px-1.5 min-[360px]:px-2 sm:px-2.5 py-1.5 rounded-full text-[11px] min-[375px]:text-xs font-semibold bg-sky-100 text-sky-700 flex items-center gap-1 whitespace-nowrap">
@@ -325,6 +328,7 @@
           <button type="button" onclick="setBreathMode('grounding')" id="mode-grounding" class="py-2 px-2 rounded-xl text-slate-500 dark:text-slate-400 transition">Γείωση 5-4-3-2-1</button>
         </div>
 
+        <p class="safety-note text-xs font-semibold legal-heading leading-relaxed text-center mb-4">⚠️ Μην κάνεις τις ασκήσεις αναπνοής και χαλάρωσης όταν οδηγείς, χειρίζεσαι μηχανήματα ή όπου υπάρχει κίνδυνος τραυματισμού.</p>
         <div id="breath-exercise-view">
           <div class="info-box rounded-2xl p-3.5 mb-4 text-xs leading-relaxed">
             <span class="font-bold text-[#0369a1] dark:text-[#38bdf8]">Πώς γίνεται:</span>
@@ -381,10 +385,12 @@
           <!-- 11 ΦΥΣΙΚΟΙ & ΘΕΡΑΠΕΥΤΙΚΟΙ ΗΧΟΙ -->
           <div class="border-t border-slate-200 dark:border-slate-700 pt-4">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-center mb-2.5">Ήχοι Χαλάρωσης</p>
+            <p class="safety-note text-xs font-semibold legal-heading leading-relaxed text-center mb-2.5">⚠️ Μην ακούς τους ήχους χαλάρωσης όταν οδηγείς, χειρίζεσαι μηχανήματα ή όπου υπάρχει κίνδυνος τραυματισμού.</p>
             <div class="flex flex-wrap justify-center gap-1.5" id="ambientButtons">
               <button type="button" onclick="selectAmbient('none', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0369a1] text-white">Σιωπή</button>
               <button type="button" onclick="selectAmbient('waves', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🌊 Κύματα</button>
               <button type="button" onclick="selectAmbient('rain', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🌧️ Βροχή</button>
+              <button type="button" onclick="selectAmbient('sleeptrack', this)" id="sleepBtn" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">😴 Ύπνος</button>
               <button type="button" onclick="selectAmbient('wind', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🍃 Αεράκι</button>
               <button type="button" onclick="selectAmbient('432', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🎵 432Hz</button>
               <button type="button" onclick="selectAmbient('stream', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">💧 Ρυάκι</button>
@@ -395,6 +401,46 @@
               <button type="button" onclick="selectAmbient('birds', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🐦 Πουλιά</button>
               <button type="button" onclick="selectAmbient('bowls', this)" class="amb-btn px-3 py-1.5 rounded-full text-xs font-semibold soft-pill">🧘 Κύμβαλα</button>
             </div>
+          </div>
+          <!-- ΗΧΟΣ ΠΡΙΝ ΤΟΝ ΥΠΝΟ -->
+          <div id="sleepSoundBox" class="hidden mt-4 p-4 rounded-2xl info-box text-xs leading-relaxed">
+            <h3 class="text-sm font-extrabold text-[#0369a1] dark:text-[#38bdf8] mb-1">Ήχος χαλάρωσης για πριν τον ύπνο</h3>
+            <p class="mb-2.5">Ήχος 30 λεπτών για να χαλαρώσεις πριν κοιμηθείς. Μόνο με ακουστικά, σε χαμηλή ένταση.</p>
+            <div id="sleepGate" class="mb-2.5">
+              <p class="font-bold mb-1">Διάβασε πριν τον ακούσεις:</p>
+              <p>• Όχι όταν οδηγείς ή χειρίζεσαι μηχανήματα.</p>
+              <p>• Με επιληψία ή σπασμούς, ρώτησε πρώτα γιατρό.</p>
+              <p>• Για παιδί, ρώτησε πρώτα γιατρό.</p>
+              <p>• Με ακουστικά και χαμηλή ένταση.</p>
+              <button type="button" onclick="acceptSleepGuide()" class="w-full mt-3 py-3 px-4 rounded-2xl bg-[#0369a1] hover:bg-[#075985] text-white font-bold text-xs shadow-sm">Διάβασα τον οδηγό και συμφωνώ</button>
+            </div>
+            <audio id="sleepAudio" class="hidden w-full" controls preload="none" src="sleep-delta.mp3" onplay="onSleepAudioPlay()"></audio>
+            <p class="safety-note text-xs font-semibold legal-heading leading-relaxed text-center mt-3">⚠️ Μην τον ακούς όταν οδηγείς, χειρίζεσαι μηχανήματα ή όπου υπάρχει κίνδυνος τραυματισμού.</p>
+            <details class="mt-3 border-t border-slate-200 dark:border-slate-700">
+              <summary class="font-bold py-2.5">Οδηγός ήχου χαλάρωσης πριν τον ύπνο</summary>
+              <p class="font-bold mt-3">Τι ακούς</p>
+              <p>Έναν απαλό θόρυβο και δύο ήρεμους τόνους. Το αριστερό αυτί ακούει 200 Hz και το δεξί 202,5 Hz. Η διαφορά των 2,5 Hz ακούγεται σαν αργός παλμός. Αυτό λέγεται binaural beat.</p>
+              <p>Ξεκινά σιγά και στο τελευταίο ενάμισι λεπτό σβήνει.</p>
+              <p class="font-bold mt-3">Πώς να τον ακούσεις</p>
+              <p>1. Ξάπλωσε και χαμήλωσε τα φώτα.</p>
+              <p>2. Βάλε ακουστικά: αριστερό στο αριστερό αυτί, δεξί στο δεξί.</p>
+              <p>3. Βάλε χαμηλή ένταση, ίσα που να ακούγεται καθαρά.</p>
+              <p>4. Κλείσε τις ειδοποιήσεις του κινητού.</p>
+              <p>5. Πάτησε αναπαραγωγή και άσε την αναπνοή σου να πάει μόνη της.</p>
+              <p>Χωρίς ακουστικά θα ακούσεις τον ήχο, αλλά όχι το binaural beat.</p>
+              <p class="font-bold mt-3">Τι να περιμένεις</p>
+              <p>Μπορεί να σε βοηθήσει να χαλαρώσεις. Δεν υπάρχει εγγύηση ότι θα κοιμηθείς πιο γρήγορα. Οι έρευνες δείχνουν ότι το binaural beat είναι υποσχόμενο, αλλά χρειάζεται ακόμα επιβεβαίωση (<a class="underline" href="https://www.frontiersin.org/journals/sleep/articles/10.3389/frsle.2025.1707162/full" target="_blank" rel="noopener">ανασκόπηση στο Frontiers in Sleep, 2025</a>).</p>
+              <p class="font-bold mt-3">Τι να αποφεύγεις</p>
+              <p>• Μην τον ακούς όταν οδηγείς ή χειρίζεσαι μηχανήματα.</p>
+              <p>• Μην τον βάζεις σε δυνατή ένταση.</p>
+              <p>• Μην κοιμάσαι με καλώδιο γύρω από τον λαιμό.</p>
+              <p>• Μην τον ακούς χωρίς να ρωτήσεις γιατρό, αν έχεις επιληψία ή είχες ποτέ σπασμούς.</p>
+              <p>• Μην τον δίνεις σε παιδί χωρίς τη γνώμη γιατρού.</p>
+              <p>• Μην συνεχίσεις αν νιώσεις ζάλη, πονοκέφαλο ή ενόχληση.</p>
+              <p>• Μην τον χρησιμοποιείς στη θέση ιατρικής φροντίδας.</p>
+              <p class="font-bold mt-3">Πότε να μιλήσεις με γιατρό</p>
+              <p>Αν δυσκολεύεσαι να κοιμηθείς τουλάχιστον τρεις νύχτες την εβδομάδα για πάνω από τρεις μήνες, ή αν η κούραση επηρεάζει τη μέρα σου. Το ίδιο αν είσαι σε εγκυμοσύνη και έχεις αμφιβολία.</p>
+            </details>
           </div>
         </div>
 
@@ -598,6 +644,7 @@
         </div>
 
         <h2 class="text-lg font-extrabold mb-3">Φωνητική Άγκυρα Επαναφοράς</h2>
+        <p class="safety-note text-xs font-semibold legal-heading leading-relaxed text-center mb-4">⚠️ Μην ακούς την καθοδήγηση χαλάρωσης όταν οδηγείς, χειρίζεσαι μηχανήματα ή όπου υπάρχει κίνδυνος τραυματισμού.</p>
 
         <div class="space-y-2.5">
           <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
@@ -674,6 +721,21 @@
           </a>
         </div>
 
+        <!-- ΥΠΗΡΕΣΙΕΣ -->
+        <div id="servicesBox" class="mb-5 p-4 rounded-2xl info-box text-xs leading-relaxed">
+          <h2 class="text-sm font-extrabold text-[#0369a1] dark:text-[#38bdf8] mb-1">Υπνοθεραπεία, Life Coaching, NLP</h2>
+          <ul>
+            <li>• Διαχείριση άγχους</li>
+            <li>• Φόβοι</li>
+            <li>• Σκέψεις που δεν σταματούν</li>
+            <li>• Αυτοεκτίμηση και αυτοπεποίθηση</li>
+            <li>• Σύγχυση μετά από διαζύγιο</li>
+            <li>• Coaching αθλητών (ενηλίκων και ανηλίκων)</li>
+          </ul>
+          <p class="mt-3">Συνεδρίες διά ζώσης και online.</p>
+          <p class="font-bold">Λάρνακα, Κύπρος · Ανδρέας Σκάρου</p>
+        </div>
+
         <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="text-xs font-bold">Βοήθησε έναν δικό σου άνθρωπο</p>
@@ -703,6 +765,35 @@
           <button type="button" id="contactPushToggleBtn" onclick="togglePushSubscription()" class="px-3.5 py-2.5 rounded-2xl soft-pill font-bold text-xs shrink-0">
             Ενεργοποίηση
           </button>
+        </div>
+
+        <!-- ΣΥΧΝΕΣ ΕΡΩΤΗΣΕΙΣ -->
+        <div id="faqBox" class="mt-5 p-4 rounded-2xl info-box text-xs leading-relaxed">
+          <h2 class="text-sm font-extrabold text-[#0369a1] dark:text-[#38bdf8] mb-1">Συχνές ερωτήσεις</h2>
+          <details class="border-t border-slate-200 dark:border-slate-700">
+            <summary class="font-bold py-2.5">Πώς να ηρεμήσω;</summary>
+            <p class="pb-2.5">Κάθισε κάπου σταθερά και πάρε μια βαθιά εισπνοή από τη μύτη μετρώντας ως το 4. Βγάλε τον αέρα αργά από το στόμα, πάλι ως το 4. Στην καρτέλα «Αναπνοή» πάτησε «Έναρξη Αναπνοής» και ακολούθησε την μπάλα.</p>
+          </details>
+          <details class="border-t border-slate-200 dark:border-slate-700">
+            <summary class="font-bold py-2.5">Τι είναι η τεχνική γείωσης 5-4-3-2-1;</summary>
+            <p class="pb-2.5">Κοίταξε γύρω σου και βρες 5 πράγματα που βλέπεις, 4 που ακουμπάς, 3 που ακούς, 2 που μυρίζεις και 1 που γεύεσαι. Σε βοηθά να φέρεις την προσοχή σου στο τώρα. Η εφαρμογή σε οδηγεί βήμα βήμα.</p>
+          </details>
+          <details class="border-t border-slate-200 dark:border-slate-700">
+            <summary class="font-bold py-2.5">Τι να κάνω όταν δεν μπορώ να κοιμηθώ από τις σκέψεις;</summary>
+            <p class="pb-2.5">Γράψε ό,τι σε απασχολεί στην καρτέλα «Αποφόρτιση» και πάτησε «Απελευθέρωση». Μετά διάλεξε έναν χαλαρωτικό ήχο ή την ηχητική καθοδήγηση «Ήσυχος Ύπνος».</p>
+          </details>
+          <details class="border-t border-slate-200 dark:border-slate-700">
+            <summary class="font-bold py-2.5">Πώς να ενισχύσω την αυτοεκτίμησή μου;</summary>
+            <p class="pb-2.5">Με μικρά βήματα κάθε μέρα: διάβασε ή άκουσε μια θετική δήλωση, και γράψε στα «10 Κλειδιά μου» όσα σου δίνουν δύναμη και χαρά.</p>
+          </details>
+          <details class="border-t border-slate-200 dark:border-slate-700">
+            <summary class="font-bold py-2.5">Είναι δωρεάν; Βλέπει κάποιος όσα γράφω;</summary>
+            <p class="pb-2.5">Η εφαρμογή είναι δωρεάν. Ό,τι γράφεις δεν φεύγει από τη συσκευή σου και δεν το βλέπει κανείς.</p>
+          </details>
+          <details class="border-t border-slate-200 dark:border-slate-700">
+            <summary class="font-bold py-2.5">Υπάρχουν προσωπικές συνεδρίες;</summary>
+            <p class="pb-2.5">Ναι. Στην καρτέλα «Επικοινωνία» μπορείς να μας καλέσεις ή να στείλεις μήνυμα στο WhatsApp ή στο Viber.</p>
+          </details>
         </div>
 
         <!-- ΕΝΙΑΙΕΣ ΣΗΜΑΝΤΙΚΕΣ ΠΛΗΡΟΦΟΡΙΕΣ ΓΙΑ ΤΗΝ ΕΦΑΡΜΟΓΗ (ΑΠΟΡΡΗΤΟ & ΥΓΕΙΑ) -->
@@ -956,11 +1047,45 @@
       showToast(['Κανονικά γράμματα', 'Μεγάλα γράμματα', 'Πολύ μεγάλα γράμματα'][next]);
     }
 
+    function pauseSleepAudio() {
+      const a = document.getElementById('sleepAudio');
+      if (a) a.pause();
+    }
+
+    // Ο ήχος ύπνου ανοίγει μόνο αφού πατήσει μία φορά ότι διάβασε τους κινδύνους
+    let sleepAccepted = false;
+    function sleepGuideAccepted() {
+      try { return sleepAccepted || localStorage.getItem('axizo_sleep_ok') === '1'; } catch (e) { return sleepAccepted; }
+    }
+
+    function showSleepPlayer() {
+      const ok = sleepGuideAccepted();
+      document.getElementById('sleepGate').classList.toggle('hidden', ok);
+      document.getElementById('sleepAudio').classList.toggle('hidden', !ok);
+    }
+
+    function acceptSleepGuide() {
+      sleepAccepted = true;
+      try { localStorage.setItem('axizo_sleep_ok', '1'); } catch (e) {}
+      showSleepPlayer();
+    }
+
+    function onSleepAudioPlay() {
+      if (!soundEnabled) {
+        pauseSleepAudio();
+        showToast('Ενεργοποίησε τον Ήχο πάνω δεξιά για ακρόαση.');
+        return;
+      }
+      stopAllVoicePlayback();
+      stopBroadcastAudio();
+    }
+
     function toggleSoundMaster() {
       soundEnabled = !soundEnabled;
       document.getElementById('soundBtn').setAttribute('aria-label', soundEnabled ? 'Ήχος: ανοιχτός' : 'Ήχος: κλειστός');
       document.getElementById('soundBtn').innerHTML = soundEnabled ? '🔊 <span class="max-[319px]:hidden">Ήχος</span>' : '🔇 <span class="max-[319px]:hidden">Σίγαση</span>';
       if (!soundEnabled) {
+        pauseSleepAudio();
         stopAmbient();
         stopAllVoicePlayback();
         stopBroadcastAudio();
@@ -1062,7 +1187,15 @@
       ambientBtn = btn;
 
       stopAmbient();
+      const sleepBox = document.getElementById('sleepSoundBox');
+      sleepBox.classList.toggle('hidden', type !== 'sleeptrack');
+      if (type !== 'sleeptrack') pauseSleepAudio();
+      else showSleepPlayer();
       if (type === 'none' || !soundEnabled) return;
+      if (type === 'sleeptrack') {
+        if (sleepGuideAccepted()) document.getElementById('sleepAudio').play().catch(() => {});
+        return;
+      }
 
       try {
         const ctx = getAudioCtx();
@@ -1744,6 +1877,7 @@
         return;
       }
       stopBroadcastAudio(); // να μην ακούγονται δύο φωνές μαζί
+      pauseSleepAudio();
       playChime(432);
 
       const audio = new Audio(filename);
@@ -2001,6 +2135,7 @@
       }
       stopAllVoicePlayback();
       broadcastBtn = btn;
+      pauseSleepAudio();
       broadcastAudio = new Audio(audioUrl);
       isBroadcastPlaying = true;
       btn.innerText = '⏸ Παύση ηχητικού';
@@ -2594,7 +2729,7 @@
         // iPhone: ο ήχος ξαναζωντανεύει με το πρώτο άγγιγμα (το iPhone δεν αφήνει ήχο χωρίς άγγιγμα)
         if (detectMobileEnv().isApple) {
           document.addEventListener('pointerdown', function resumeSound() {
-            if (iosAmbientToResume && ambientBtn && ambientType !== 'none') selectAmbient(ambientType, ambientBtn);
+            if (iosAmbientToResume && ambientBtn && ambientType !== 'none' && ambientType !== 'sleeptrack') selectAmbient(ambientType, ambientBtn);
             else if (isBreathing && soundEnabled) getAudioCtx(); // να ακούγονται ξανά τα «ντινγκ» της αναπνοής
             iosAmbientToResume = false;
           }, { once: true, capture: true });
